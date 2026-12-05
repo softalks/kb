@@ -1,0 +1,46 @@
+# Copy to .github/workflows/wiki.yml in the project repository.
+# Checks the team wiki (.wiki/) on every pull request that touches it.
+name: wiki
+on:
+  pull_request:
+    paths:
+      - ".wiki/**"
+      - ".githooks/pre-push"
+      - ".github/workflows/wiki.yml"
+permissions:
+  contents: read
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    env:
+      # llm-wiki from softalks/llm-wiki (fork of nvk/llm-wiki, the original), pinned
+      # to a commit and verified by SHA-256. To update, change both values together.
+      LLM_WIKI_REF: 11a994da16a76d5f5207a839c0defc73c9590c27
+      LLM_WIKI_SHA256: 7ae1d608444d52707edad2082e913bb28463e2e6aeacdb7305d694db0d295706
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download pinned llm-wiki
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/llm-wiki" \
+            "https://raw.githubusercontent.com/softalks/llm-wiki/$LLM_WIKI_REF/claude-plugin/scripts/llm-wiki"
+          echo "$LLM_WIKI_SHA256  $RUNNER_TEMP/llm-wiki" | sha256sum -c -
+      - name: Lint (fails only on critical findings; the rest become annotations)
+        run: |
+          set +e
+          python3 "$RUNNER_TEMP/llm-wiki" lint --local --json --fail-on critical > "$RUNNER_TEMP/lint.json"
+          status=$?
+          python3 - "$RUNNER_TEMP/lint.json" <<'PY'
+          import json, sys
+          level = {"critical": "error", "warning": "warning", "suggestion": "notice", "info": "notice"}
+          report = json.load(open(sys.argv[1]))
+          for issue in report["issues"]:
+              path = issue.get("path")
+              where = f" file=.wiki/{path}" if path and not path.startswith("/") else ""
+              print(f"::{level.get(issue['severity'], 'notice')}{where}::{issue['message']}")
+          print("counts:", report["counts"])
+          PY
+          exit $status
+      - name: Privacy and size checks
+        run: bash .githooks/pre-push --ci "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"

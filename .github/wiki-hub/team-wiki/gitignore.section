@@ -1,0 +1,17 @@
+# --- team wiki (.wiki/): personal or temporary parts, as llm-wiki defines them ---
+.wiki/.sessions/*
+!.wiki/.sessions/config.json
+.wiki/**/.research-session.json
+.wiki/**/.thesis-session.json
+.wiki/.research-session.json
+.wiki/.thesis-session.json
+.wiki/.librarian/
+.wiki/.audit/
+.wiki/inbox/*
+!.wiki/inbox/.gitkeep
+.wiki/output/assets/
+.wiki/.obsidian/*
+!.wiki/.obsidian/app.json
+!.wiki/.obsidian/appearance.json
+!.wiki/.obsidian/graph.json
+# --- end team wiki ---

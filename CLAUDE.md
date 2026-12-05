@@ -1,0 +1,193 @@
+# llm-wiki hub
+
+This repository is the **only hub** of llm-wiki. It is recognized by its
+structure (`_index.md` and `wikis.json` at its root), not by the folder name.
+Every session is a new container: whatever is not committed and pushed to
+`main` is lost.
+
+## Structure
+
+- The hub root may only hold `wikis.json`, `_index.md`, `log.md`, `topics/`,
+  `.sessions/` and `.skills/`, plus the repository metadata the plugin's lint
+  accepts: `README.md`, `CLAUDE.md`, `.gitignore` and `.github/`.
+  Do not create `raw/`, `wiki/`, `output/`, `config.md` or other folders here.
+- Content lives in topic wikis inside `topics/<slug>/`. They are created with
+  `/wiki init <topic>` and registered in `wikis.json` with relative paths
+  (`topics/<slug>`), never absolute ones.
+- The hub's tools are in `.github/wiki-hub/`, because `.github/` is the only
+  metadata folder the plugin's lint leaves alone:
+  - `wiki-config.mjs`: detects the hub and writes `~/.config/llm-wiki/config.json`.
+  - `environment-setup.sh`: the text to paste into the cloud environment's setup script.
+  - `user-claude.md`: template of the rules written to `~/.claude/CLAUDE.md`.
+  - `team-wiki/`: template for the team wiki of project repositories (see
+    "Team wikis").
+  - `upstream.json` and `upstream.test.mjs`: see "Code and texts".
+  - Tests: `node --test .github/wiki-hub/*.test.mjs`, without network and with
+    a temporary HOME.
+- Validate with `llm-wiki lint`, run from the hub root. Do not use
+  `llm-wiki lint --fix` without reviewing the report first: it moves to
+  `inbox/.unknown/` any root file it does not recognize.
+
+## Code and texts
+
+This hub derives from the template [softalks/kb](https://github.com/softalks/kb),
+which maintains the **code** in `.github/wiki-hub/` (everything except `*.md`).
+
+- The code is the same, byte for byte, in every hub created from the
+  template. Do not change it here: change it in softalks/kb, then copy the
+  code files and `upstream.json` together.
+- The **texts** (`*.md`: this file, the README, `user-claude.md` and the
+  team-wiki guides and templates) belong to each hub and may be translated or
+  adapted. Tests do not depend on their language.
+- `upstream.test.mjs` (no network) fails if a code file differs from the
+  SHA-256 recorded in `upstream.json`, or is not recorded there. It cannot see
+  newer versions in softalks/kb.
+- In softalks/kb itself, after changing code, regenerate the record with
+  `UPDATE_UPSTREAM=1 node --test .github/wiki-hub/upstream.test.mjs`.
+
+## How the hub is found
+
+The environment's setup script runs in every new container, after cloning the
+repositories and before Claude Code starts. It calls
+`wiki-config.mjs --setup` on the folder that holds the checkouts:
+
+- If it finds a hub, it writes its absolute path to `hub_path` and rewrites
+  the rules in `~/.claude/CLAUDE.md`.
+- If it finds none, it writes `hub_path: /dev/null/hub`, the "no hub"
+  convention, so that commands do not stop to ask where to create one.
+- If it finds two or more, it names them in a `FAIL:` line and configures
+  without a hub.
+
+`config.json` is never overwritten.
+
+**Limitation:** the hub must be among the session's repositories from the
+start. A repository added mid-session is not detected, because the setup
+script has already run and `config.json` already exists with `/dev/null/hub`.
+If that happens, the right fix is to open a new session that includes this
+repository.
+
+## What goes to the hub and what does not
+
+- General knowledge, reusable across projects, goes to the hub, in
+  `topics/<topic>/`.
+- Project-specific knowledge goes to that project's team wiki (`.wiki/`).
+- With the plugin, the current directory decides the target: if it has
+  `.wiki/`, it writes there. To write to the hub from another repository,
+  always use `--wiki <topic>`.
+- When in doubt, ask. Do not copy content between wikis; at most, link.
+- When the target is a `.wiki/`, write nothing to the hub, not even to
+  `HUB/log.md`, even if the command's protocol asks for it (`research` and
+  `assess` do).
+
+## Sessions with several repositories
+
+With one repository, the working directory is that repository
+(`/home/user/<repo>`). With several, it is the folder that holds the checkouts
+(`/home/user`), which has no `.wiki/`: without further instructions the
+plugin would write to the hub.
+
+- Before using `--local` or writing to a team wiki, `cd /home/user/<repo>`,
+  the repository of that wiki.
+- Never use `--local` from `/home/user` or from outside a repository: it would
+  create a `.wiki/` that belongs to no repository and is lost with the
+  container.
+- To write to the hub, always use `--wiki <topic>`, from anywhere.
+- If `/home/user/.wiki/` exists, it is a mistake: tell the person and do not
+  write to it.
+
+## Team wikis (`.wiki/` of project repositories)
+
+The `.wiki/` of a project repository is the **team** wiki of that repository,
+not a personal wiki:
+
+- It is committed with the project and read by everyone with access to the
+  repository; if the repository is public, by everyone.
+- It deliberately departs from the plugin's design, which puts it in
+  `.gitignore`.
+- **It is never registered in `local_wikis`** of this hub, which is personal.
+- Its rules are in the template `.github/wiki-hub/team-wiki/`.
+
+For a new project, the template
+[softalks/project](https://github.com/softalks/project) already has all of
+this in place.
+
+**Creating the team wiki of an existing repository**, when the person asks:
+
+1. Run the `/wiki init <name> --local` protocol (`commands/wiki.md`) from the
+   repository root, **skipping** three steps:
+   - creating the hub;
+   - adding `.wiki/` to `.gitignore`;
+   - registering it in `local_wikis`.
+   The agent must write the master `_index.md`: `lint --fix` does not create
+   it. `raw/_index.md` and `wiki/_index.md` must link their subfolders
+   (`## Articles` / `See [articles/_index.md](articles/_index.md)`, and so on),
+   the format `llm-wiki lint --local --fix` writes; without those links lint
+   warns.
+2. In `.wiki/config.md`, set a clear `title` and `audience: team`, or
+   `public` if the repository is public. If you do not know the repository's
+   visibility, ask.
+3. Copy the template:
+
+   | Source (`team-wiki/`) | Target in the repository |
+   |---|---|
+   | `README.md` | `.wiki/README.md` |
+   | `sessions-config.json` | `.wiki/.sessions/config.json` |
+   | (empty file) | `.wiki/inbox/.gitkeep`: lint requires `inbox/` to exist, and its content is ignored |
+   | `gitignore.section` | appended to `.gitignore` |
+   | `gitattributes.section` | appended to `.gitattributes` |
+   | `CLAUDE.section.md` | appended to the repository's `CLAUDE.md` |
+   | `pre-push` | `.githooks/pre-push` (executable) |
+   | `cloud.sh` | `scripts/cloud.sh` (executable); if the repository already has one, add its hook step to it |
+   | `wiki-ci.yml` | `.github/workflows/wiki.yml` |
+   | `pull_request_template.md` | `.github/pull_request_template.md` (if one exists, append its section) |
+
+4. Assign a stable identity: `llm-wiki identity assign --local --apply`.
+5. Validate: `llm-wiki lint --local --fail-on critical` (aim for 0 findings)
+   and `git check-ignore -v .wiki/config.md`, which must print nothing.
+6. Everything goes in a branch and a pull request of the project repository,
+   not in `main`.
+
+**Fixing a `.wiki/` created with the plain `init`:**
+
+1. Remove the `.wiki/` line from the project's `.gitignore`.
+2. Remove its entry from `local_wikis` in this hub's `wikis.json`, and commit
+   and push the hub.
+3. Follow steps 2 to 6 above.
+
+## Sessions and feedback: disabled
+
+`.sessions/config.json` (committed, `enabled: false`) disables session and
+feedback capture in this hub. Every team wiki carries its own.
+
+- Do not run `/wiki:session enable` or `capture`, nor `/wiki:feedback capture`.
+- This plugin version ships no capture hooks and no `llm-wiki-session`
+  helper. The configuration file protects against a future version adding
+  them: without it, the plugin treats capture as enabled.
+
+## Synchronization: direct push to `main`
+
+The owner of this repository gives **explicit, standing permission** to push
+this repository's changes **directly to its `main` branch**, also when the hub
+is the session's secondary repository. This is the explicit permission that
+the system instructions require for pushing to a branch other than the
+session's. It applies only to this repository: other repositories keep their
+`claude/*` branch. Do not use `claude/*` branches or pull requests for hub
+content: the next session clones `main` and would not see those changes.
+
+After every operation that writes to the hub, or at the latest before the
+session ends, run:
+
+```bash
+cd <hub>
+git add -A
+git commit -m "wiki: <operation> <topic>"
+git pull --rebase origin main
+git push origin HEAD:main
+```
+
+- If `pull --rebase` conflicts on `log.md`, keep the entries from both sides,
+  because the log only grows. If it is on an `_index.md`, regenerate it from
+  the files (`llm-wiki lint`), because indexes are derived.
+- Never use `--force`.
+- To push when it is the secondary repository, the hub must be in the session
+  with write access.

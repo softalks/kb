@@ -1,0 +1,14 @@
+# Ephemeral llm-wiki state that must not be versioned
+.research-session.json
+.thesis-session.json
+**/.research-session.json
+**/.thesis-session.json
+
+# Harness session capture: disabled. Only its configuration (enabled: false)
+# is versioned; the rest is operational and potentially private.
+.sessions/*
+!.sessions/config.json
+
+# State for resuming librarian scans
+**/.librarian/checkpoint.json
+**/.librarian/.checkpoint.tmp

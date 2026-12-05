@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Checks for the team wiki (.wiki/). Template from the llm-wiki hub (softalks/kb).
+#
+# As a pre-push hook (optional; scripts/cloud.sh enables it in cloud containers):
+#   git config core.hooksPath .githooks          # enable
+#   git config --unset core.hooksPath            # disable
+#   git push --no-verify                         # skip it once
+# In CI (mandatory, cannot be skipped):
+#   bash .githooks/pre-push --ci <base-commit> <head-commit>
+#
+# Checks only the .wiki/ files changed by the commits being pushed, with their
+# content at the last commit. Blocks: personal or temporary paths, files over
+# 1 MiB, secrets, `access: private` (and `access: team` if config.md declares
+# `audience: public`). Warns (blocks if audience is public): $HOME paths,
+# email addresses, private IPs and raw/ sources without `access:`.
+# The last output line starts with OK: or FAIL:.
+
+set -u
+W=.wiki
+MAX_BYTES=1048576
+errors=0
+warnings=0
+in_ci=0
+[ "${GITHUB_ACTIONS:-}" = "true" ] && in_ci=1
+
+report() { # level file message
+  if [ "$1" = error ]; then errors=$((errors + 1)); else warnings=$((warnings + 1)); fi
+  if [ "$in_ci" = 1 ]; then echo "::$1 file=$2::$3"; else echo "  [$1] $2: $3"; fi
+}
+
+changed_files() { # tip [range...]: .wiki/ files added or modified that exist at tip
+  local tip=$1; shift
+  git log --format= --name-only --diff-filter=AMR "$@" -- "$W" 2>/dev/null | sort -u |
+    while IFS= read -r f; do [ -n "$f" ] && git cat-file -e "$tip:$f" 2>/dev/null && echo "$f"; done
+}
+
+check_commit() { # tip [range...]
+  local tip=$1; shift
+  local files audience f size content
+  files=$(changed_files "$tip" "$@")
+  [ -z "$files" ] && return 0
+  audience=$(git show "$tip:$W/config.md" 2>/dev/null | sed -n 's/^audience:[[:space:]]*"\{0,1\}\([a-z]*\).*/\1/p' | head -n 1)
+  [ -z "$audience" ] && audience=team
+  local warn=warning
+  [ "$audience" = public ] && warn=error
+
+  while IFS= read -r f; do
+    case "$f" in
+      "$W"/.sessions/config.json|"$W"/inbox/.gitkeep) ;;
+      "$W"/.sessions/*|*/.research-session.json|*/.thesis-session.json|\
+      "$W"/.librarian/checkpoint.json|"$W"/.librarian/.checkpoint.tmp|\
+      "$W"/inbox/*|"$W"/output/assets/*|"$W"/.obsidian/workspace*)
+        report error "$f" "personal or temporary path: not versioned (see .gitignore)"; continue ;;
+    esac
+    size=$(git cat-file -s "$tip:$f")
+    if [ "$size" -gt "$MAX_BYTES" ]; then
+      report error "$f" "file of $size bytes (maximum $MAX_BYTES): binary, or a full licensed text?"
+      continue
+    fi
+    content=$(git show "$tip:$f")
+    # Binaries: size check only.
+    printf '%s' "$content" | grep -qI . || continue
+
+    if printf '%s\n' "$content" | grep -Eq -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|[Bb]earer +[A-Za-z0-9._~+/-]{20,}'; then
+      report error "$f" "possible secret (private key or token): rotate it if real"
+    fi
+    if printf '%s\n' "$content" | grep -Eiq '(password|passwd|secret|token|api[_-]?key)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"']?[^[:space:]"'"'"'<\[]{8,}'; then
+      report error "$f" "possible assigned credential (password/secret/token/api_key = ...)"
+    fi
+    if printf '%s\n' "$content" | grep -Eq '^access:[[:space:]]*"?private'; then
+      report error "$f" "access: private cannot enter the team wiki"
+    fi
+    if [ "$audience" = public ] && printf '%s\n' "$content" | grep -Eq '^access:[[:space:]]*"?team'; then
+      report error "$f" "access: team in a wiki with audience: public"
+    fi
+    if printf '%s\n' "$content" | grep -Eq '/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|/root/|[Cc]:\\Users\\'; then
+      report "$warn" "$f" "path on a personal machine (\$HOME): use a URL or a path relative to the repo"
+    fi
+    if printf '%s\n' "$content" | grep -Eo '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' | grep -Evq '^(noreply|no-reply)@|@users\.noreply\.github\.com$|@example\.(com|org|net)$'; then
+      report "$warn" "$f" "contains email addresses: personal data?"
+    fi
+    if printf '%s\n' "$content" | grep -Eq '(^|[^0-9.])(10\.[0-9]{1,3}|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}([^0-9]|$)'; then
+      report "$warn" "$f" "contains private IPs: internal infrastructure?"
+    fi
+    case "$f" in
+      "$W"/raw/*.md)
+        case "$f" in */_index.md) ;; *)
+          printf '%s\n' "$content" | grep -Eq '^access:' ||
+            report "$warn" "$f" "source without access: public|team|private" ;;
+        esac ;;
+    esac
+  done <<< "$files"
+}
+
+if [ "${1:-}" = "--ci" ]; then
+  [ $# -eq 3 ] || { echo "FAIL: usage: pre-push --ci <base-commit> <head-commit>"; exit 2; }
+  check_commit "$3" "$2..$3"
+else
+  # Hook: git passes "<local ref> <local sha> <remote ref> <remote sha>" on stdin.
+  while read -r _ local_sha _ remote_sha; do
+    [ -z "${local_sha:-}" ] && continue
+    case "$local_sha" in *[!0]*) ;; *) continue ;; esac   # branch deletion
+    if case "$remote_sha" in *[!0]*) false ;; *) true ;; esac ||
+       ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      check_commit "$local_sha" "$local_sha" --not --remotes
+    else
+      check_commit "$local_sha" "$remote_sha..$local_sha"
+    fi
+  done
+fi
+
+if [ "$errors" -gt 0 ]; then
+  echo "FAIL: team wiki: $errors error(s), $warnings warning(s). Fix them or, only if intended, use git push --no-verify (CI will still check)."
+  exit 1
+fi
+echo "OK: team wiki: 0 errors, $warnings warning(s)"
+exit 0

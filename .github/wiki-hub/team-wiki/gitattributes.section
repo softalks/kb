@@ -1,0 +1,4 @@
+# --- team wiki (.wiki/): append-only files; merging branches keeps the lines of both sides ---
+.wiki/log.md merge=union
+.wiki/.session-events.jsonl merge=union
+# --- end team wiki ---

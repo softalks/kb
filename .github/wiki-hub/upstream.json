@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/softalks/kb",
+  "note": "SHA-256 of the code files in .github/wiki-hub/ as published in softalks/kb. Do not edit by hand; see upstream.test.mjs.",
+  "files": {
+    "environment-setup.sh": "5ec086b95920dbb94dfe3ddc3393ec731a427e16c9986583b2542d55c2f5d1b6",
+    "team-wiki.test.mjs": "6eb3a01faf9fca3ba26d2fcb0bfbce2d2341ccdea231df4820b4cb92c7683259",
+    "team-wiki/cloud.sh": "b94f8db44f1460d5ead0d6c2c8a8b8edb525a94d3cb39bf8eef9bceb488d3dd6",
+    "team-wiki/gitattributes.section": "f0b04222ba8c1c5929c37e515da98be95b62db9a88f5fe1c877b76300b0580bd",
+    "team-wiki/gitignore.section": "0555ba4e2e7a277de7923cefec14fcd03b27628b4e098ef0780781a6c26d9563",
+    "team-wiki/pre-push": "101d8c55b7dfd32c9ff23c816aa2b4047406f23a713a140a5a814b8359f36984",
+    "team-wiki/sessions-config.json": "cd124ec8e1ae0255976f9f6ae512e0c07a1fba2924f4ed9e09f7b2af406e7aef",
+    "team-wiki/wiki-ci.yml": "c5b3ed981241c959caf2c5315ee8ee3555ba254adceace19d05c1e6184e72d20",
+    "upstream.test.mjs": "ae61c115162f8b53062a86d8ca2d6b438cb09d6fa93a92abb04fced0add51ca3",
+    "wiki-config.mjs": "8230ac93fbe2d89cb685eb596850710cb2a1a4c0bdee0654a549e46d6b1141e4",
+    "wiki-config.test.mjs": "7933df997f58df89887f25b26f72d3b705e85d7b2121fbba649bd17028517317"
+  }
+}
