@@ -14,25 +14,60 @@ on. The structure, detection and synchronization rules are in
 
 1. **Use this template** (GitHub's green button) to create your own
    repository, preferably **private**: the hub is personal.
-2. Paste the content of
-   [.github/wiki-hub/environment-setup.sh](.github/wiki-hub/environment-setup.sh)
-   into the setup script of your Claude Code cloud environment (environment
-   settings, Setup script), once per environment. If the environment already
-   has a setup script, insert it before that script's final `exit 0`. In every
-   new container it finds the hub among the checkouts and writes
-   `~/.config/llm-wiki/config.json`. Outside the cloud it does nothing, because
-   it only acts with `CLAUDE_CODE_REMOTE=true`.
-3. Start sessions with your hub among their repositories. The hub must be
-   there from the start: a repository added mid-session is not detected.
-4. Optional: translate or adapt the texts (`*.md`), not the code; see
+2. Create a cloud environment for working with the hub, for example
+   **LLM wiki** (any name works):
+   - **Repositories:** your hub as the environment's predefined repository.
+   - **Setup script:** the whole content of
+     [.github/wiki-hub/environment-setup.sh](.github/wiki-hub/environment-setup.sh)
+     (see [Updating an environment's setup script](#updating-an-environments-setup-script)).
+   - **Environment variables:** `LLM_WIKI_HUB_EXPECTED=<owner>/<hub-repo>`.
+     It tells Claude that this environment expects a hub (see below).
+3. Optional: translate or adapt the texts (`*.md`), not the code; see
    [Updates](#updates).
 
 [CLAUDE.md](CLAUDE.md) gives the agent explicit, standing permission to push
 the hub directly to `main`, so that knowledge is not lost when the container
 goes away. Remove that section if you do not want it.
 
+## How to work
+
+1. Start a session in the hub's environment (**LLM wiki**). The hub is already
+   selected as its repository.
+2. To work on a project, add the project's repository with the **"+"** button
+   of the repository selector: that **adds** it next to the hub. A plain
+   click, Enter or Shift+click **replaces** the hub, leaving only the project.
+3. The setup script runs after the repositories are cloned: it runs every
+   checkout's `scripts/cloud.sh` (for example, the one in
+   [softalks/project](https://github.com/softalks/project), which enables the
+   team wiki hook) and configures the hub. The hub must be in the session from
+   the start: a repository added mid-session is not detected.
+
+**Forgotten hub.** If the session has no hub, the setup script configures
+llm-wiki without one and adds a notice to `~/.claude/CLAUDE.md`. Environment
+variables do not exist while the setup script runs, but they do in the
+session: if the session defines `LLM_WIKI_HUB_EXPECTED`, Claude warns at the
+start that the hub is missing (the variable says which one) and asks you to
+reopen the session adding the project with "+". Without the variable (for
+example, in an environment for projects only), Claude says nothing.
+
 Only one hub per session: a session with two hubs (for example, your hub and a
 clone of this template) is configured without a hub and reports `FAIL:`.
+
+## Updating an environment's setup script
+
+Environments keep a **copy** of their setup script: changes to
+`environment-setup.sh` do not reach them by themselves. For each environment
+that uses it, either:
+
+- paste the whole file into the environment's settings (Setup script),
+  replacing the previous script; it already includes the generic
+  `scripts/cloud.sh` step, so do not keep an older copy of it; or
+- from a session that runs **in that environment**, ask Claude to apply the
+  file with `update_environment` (it can only edit the environment of its own
+  session, and you approve the change).
+
+The file stays within the limits `update_environment` accepts (at most 100
+lines of at most 200 bytes each, no control characters); a test checks it.
 
 ## Manual use
 

@@ -17,7 +17,8 @@ Every session is a new container: whatever is not committed and pushed to
 - The hub's tools are in `.github/wiki-hub/`, because `.github/` is the only
   metadata folder the plugin's lint leaves alone:
   - `wiki-config.mjs`: detects the hub and writes `~/.config/llm-wiki/config.json`.
-  - `environment-setup.sh`: the text to paste into the cloud environment's setup script.
+  - `environment-setup.sh`: the whole setup script of the cloud environment
+    (project `scripts/cloud.sh` step and hub step), to paste as is.
   - `user-claude.md`: template of the rules written to `~/.claude/CLAUDE.md`.
   - `team-wiki/`: template for the team wiki of project repositories (see
     "Team wikis").
@@ -47,8 +48,10 @@ which maintains the **code** in `.github/wiki-hub/` (everything except `*.md`).
 
 ## How the hub is found
 
-The environment's setup script runs in every new container, after cloning the
-repositories and before Claude Code starts. It calls
+The environment's setup script (`environment-setup.sh`) runs in every new
+container, after cloning the repositories and before Claude Code starts. First
+it runs every checkout's `scripts/cloud.sh`, each in its own subshell (contract:
+it touches only its own repository, is idempotent and exits 0). Then it calls
 `wiki-config.mjs --setup` on the folder that holds the checkouts:
 
 - If it finds a hub, it writes its absolute path to `hub_path` and rewrites
@@ -57,14 +60,22 @@ repositories and before Claude Code starts. It calls
   convention, so that commands do not stop to ask where to create one.
 - If it finds two or more, it names them in a `FAIL:` line and configures
   without a hub.
+- Without a hub, it also writes a missing-hub notice to `~/.claude/CLAUDE.md`
+  (between `<!-- wiki-hub-missing:begin -->` and `<!-- wiki-hub-missing:end -->`,
+  leaving the rest alone): if the session defines `LLM_WIKI_HUB_EXPECTED`,
+  Claude warns at the start that the hub is missing; otherwise it says nothing.
+  Environment variables do not exist while the setup script runs, so the check
+  happens in the session.
 
-`config.json` is never overwritten.
+`config.json` is never overwritten. Environments keep a copy of the setup
+script: see the README for how to update it.
 
 **Limitation:** the hub must be among the session's repositories from the
 start. A repository added mid-session is not detected, because the setup
 script has already run and `config.json` already exists with `/dev/null/hub`.
 If that happens, the right fix is to open a new session that includes this
-repository.
+repository: in the hub's environment, add the project with the "+" button of
+the repository selector, which keeps the hub.
 
 ## What goes to the hub and what does not
 
