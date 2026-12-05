@@ -77,6 +77,13 @@ to `~/.claude/CLAUDE.md`: Claude tells you at the start that the environment's
 setup script is outdated and how to update it. Scripts older than this
 mechanism pass no version, so they get the notice too.
 
+**Reused containers.** A new session with exactly the same repositories as a
+recent one may reuse its container without running the setup script again:
+changes to the hub's rules and the outdated-script notice wait for the next
+fresh container. To force one, change the set of repositories, or the
+environment's setup script or network settings. See
+[GETTING-STARTED.md](.github/GETTING-STARTED.md).
+
 The file stays within the limits `update_environment` accepts (at most 100
 lines of at most 200 bytes each, no control characters); a test checks it.
 

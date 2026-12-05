@@ -74,6 +74,9 @@ it touches only its own repository, is idempotent and exits 0). Then it calls
 
 `config.json` is never overwritten. Environments keep a copy of the setup
 script: see the README for how to update it.
+A new session with the same repositories as a recent one may reuse its
+container without running the setup script: `~/.claude/CLAUDE.md` and the
+configuration are then the previous session's.
 
 **Limitation:** the hub must be among the session's repositories from the
 start. A repository added mid-session is not detected, because the setup
