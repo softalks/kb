@@ -44,7 +44,8 @@ which maintains the **code** in `.github/wiki-hub/` (everything except `*.md`).
   SHA-256 recorded in `upstream.json`, or is not recorded there. It cannot see
   newer versions in softalks/kb.
 - In softalks/kb itself, after changing code, regenerate the record with
-  `UPDATE_UPSTREAM=1 node --test .github/wiki-hub/upstream.test.mjs`.
+  `UPDATE_UPSTREAM=1 node --test .github/wiki-hub/upstream.test.mjs`. It also
+  refreshes `setup_version` in `environment-setup.sh`.
 
 ## How the hub is found
 
@@ -66,6 +67,10 @@ it touches only its own repository, is idempotent and exits 0). Then it calls
   Claude warns at the start that the hub is missing; otherwise it says nothing.
   Environment variables do not exist while the setup script runs, so the check
   happens in the session.
+- With a hub, it compares the environment's `setup_version` with the hub's
+  `environment-setup.sh`; if they differ, the rules block in
+  `~/.claude/CLAUDE.md` gets an "Outdated environment setup script" notice:
+  tell the user at the start, once, and how to update it.
 
 `config.json` is never overwritten. Environments keep a copy of the setup
 script: see the README for how to update it.

@@ -10,6 +10,9 @@ wiki, and as a secondary repository, cloned next to the repository being worked
 on. The structure, detection and synchronization rules are in
 [CLAUDE.md](CLAUDE.md).
 
+> **New here?** Start with [GETTING-STARTED.md](.github/GETTING-STARTED.md):
+> plugin, hub, environment, daily use and per-project options, step by step.
+
 ## Create your hub
 
 1. **Use this template** (GitHub's green button) to create your own
@@ -65,6 +68,14 @@ that uses it, either:
 - from a session that runs **in that environment**, ask Claude to apply the
   file with `update_environment` (it can only edit the environment of its own
   session, and you approve the change).
+
+**Outdated copy.** The script carries a `setup_version` (the first 12 hex
+digits of its SHA-256 with that value left empty; a test keeps it in sync) and
+passes it to the hub step. When the hub is present, `wiki-config.mjs` compares
+it with the hub's own `environment-setup.sh` and, if they differ, adds a notice
+to `~/.claude/CLAUDE.md`: Claude tells you at the start that the environment's
+setup script is outdated and how to update it. Scripts older than this
+mechanism pass no version, so they get the notice too.
 
 The file stays within the limits `update_environment` accepts (at most 100
 lines of at most 200 bytes each, no control characters); a test checks it.

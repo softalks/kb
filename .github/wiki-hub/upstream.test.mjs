@@ -12,7 +12,8 @@
 // It cannot see newer versions in softalks/kb (no network): to update a hub,
 // copy the code files and upstream.json from softalks/kb together.
 //
-// Only in softalks/kb, after changing code:
+// Only in softalks/kb, after changing code (it also refreshes setup_version in
+// environment-setup.sh, see environment-setup.test.mjs):
 //   UPDATE_UPSTREAM=1 node --test .github/wiki-hub/upstream.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -37,7 +38,16 @@ function codeFiles(dir = HERE, prefix = "") {
 
 const sha256 = (rel) => crypto.createHash("sha256").update(fs.readFileSync(path.join(HERE, rel))).digest("hex");
 
+// setup_version of environment-setup.sh: first 12 hex digits of the SHA-256 of
+// the file with that value left empty.
+export const blankVersion = (text) => text.replace(/^setup_version="[0-9a-f]*"$/m, 'setup_version=""');
+export const setupVersion = (text) =>
+  crypto.createHash("sha256").update(blankVersion(text)).digest("hex").slice(0, 12);
+
 if (process.env.UPDATE_UPSTREAM === "1") {
+  const setupSh = path.join(HERE, "environment-setup.sh");
+  const text = fs.readFileSync(setupSh, "utf8");
+  fs.writeFileSync(setupSh, blankVersion(text).replace(/^setup_version=""$/m, `setup_version="${setupVersion(text)}"`));
   const files = Object.fromEntries(codeFiles().map((rel) => [rel, sha256(rel)]));
   const manifest = {
     upstream: UPSTREAM,

@@ -17,6 +17,12 @@
 # It does not depend on nullglob and always exits 0, because a failed setup
 # script keeps the session from starting: problems go to lines with FAIL:.
 
+# Version of this script: the first 12 hex digits of the SHA-256 of this file
+# with the value below left empty (a test keeps it in sync). When the hub is
+# present, wiki-config.mjs compares it with the hub's own copy of this file and
+# tells Claude to warn the user if the environment's copy is outdated.
+setup_version="f3e2059db231"
+
 # --- 1. Project preparation -------------------------------------------------
 n=0
 for s in */scripts/cloud.sh; do
@@ -34,7 +40,7 @@ if [ "$CLAUDE_CODE_REMOTE" = "true" ]; then
   t=""; why="no repository of this session is an llm-wiki hub"
   for f in */.github/wiki-hub/wiki-config.mjs; do [ -f "$f" ] && { t=$f; break; }; done
   if [ -n "$t" ]; then
-    node "$t" --setup "$PWD" || {
+    LLM_WIKI_SETUP_VERSION=$setup_version node "$t" --setup "$PWD" || {
       echo "FAIL: wiki-config.mjs --setup exited with an error"
       why="the hub setup failed (several repositories of this session are hubs, or an error)"; }
   else

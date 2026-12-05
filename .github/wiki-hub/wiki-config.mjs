@@ -8,7 +8,9 @@
 //   node wiki-config.mjs --setup <dir>    -> cloud containers only (CLAUDE_CODE_REMOTE=true):
 //                                            looks for the hub among the checkouts in <dir> and
 //                                            configures it, then (re)writes the rules block in
-//                                            ~/.claude/CLAUDE.md
+//                                            ~/.claude/CLAUDE.md; if the environment's setup script
+//                                            (LLM_WIKI_SETUP_VERSION) differs from the hub's copy of
+//                                            environment-setup.sh, adds an "outdated" notice there
 //
 // A hub is a folder with _index.md and wikis.json at its root; its name doesn't matter.
 // config.json is created only if it doesn't exist (flag wx): it is never overwritten
@@ -74,6 +76,32 @@ function rulesFor(hub) {
   return template.replaceAll("{{HUB}}", hub);
 }
 
+// The environment's setup script passes its setup_version in LLM_WIKI_SETUP_VERSION
+// (older scripts pass nothing). Returns the notice to add to the rules, or null when
+// it matches the hub's environment-setup.sh or the hub has no versioned copy.
+export function outdatedSetupNotice(hub, envVersion = process.env.LLM_WIKI_SETUP_VERSION || "") {
+  let text;
+  try { text = fs.readFileSync(path.join(hub, ".github/wiki-hub/environment-setup.sh"), "utf8"); } catch { return null; }
+  const m = text.match(/^setup_version="([0-9a-f]{12})"$/m);
+  if (!m || envVersion === m[1]) return null;
+  const env = envVersion || "none, older than versioned setup scripts";
+  return {
+    log: `  setup script outdated: environment ${env}, hub ${m[1]}`,
+    rules: [
+      "## Outdated environment setup script",
+      "",
+      `The setup script of this session's environment (version: ${env}) differs from the`,
+      `hub's \`.github/wiki-hub/environment-setup.sh\` (version: ${m[1]}). At the start of the`,
+      "session, tell the user, once, that the environment's setup script is outdated and how",
+      "to update it: paste the whole file `.github/wiki-hub/environment-setup.sh` of the hub",
+      "repository into the environment's settings (Setup script), replacing the old one, or",
+      "ask Claude to apply it with update_environment from a session that runs in that",
+      "environment (it can only edit the environment of its own session). If the environment's",
+      "copy is the newer one, update the hub's code from softalks/kb instead.",
+    ].join("\n"),
+  };
+}
+
 function setup(dir) {
   if (process.env.CLAUDE_CODE_REMOTE !== "true") {
     return ["OK: CLAUDE_CODE_REMOTE is not 'true'; nothing is touched outside a cloud container"];
@@ -81,7 +109,9 @@ function setup(dir) {
   const hubs = listHubs(dir);
   if (hubs.length === 1) {
     const out = [writeConfig(hubs[0])];
-    writeUserRules(rulesFor(hubs[0]));
+    const outdated = outdatedSetupNotice(hubs[0]);
+    writeUserRules(rulesFor(hubs[0]).trim() + (outdated ? "\n\n" + outdated.rules : ""));
+    if (outdated) out.push(outdated.log);
     out.push(`${userClaudeMd()}: hub rules written`);
     out.push(`OK: hub detected at ${hubs[0]}`);
     return out;

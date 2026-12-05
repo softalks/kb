@@ -154,3 +154,53 @@ test("--setup with two hubs: names them, FAIL and configures without a hub", () 
   assert.deepEqual(readJson(sb.config), { hub_path: "/dev/null/hub" });
   assert.ok(!fs.existsSync(sb.claudeMd));
 });
+
+// The environment's setup script passes its setup_version; the hub's copy of
+// environment-setup.sh has the current one.
+function hubWithSetupVersion(sb, version) {
+  const hub = makeHub(path.join(sb.checkouts, "kb"));
+  fs.mkdirSync(path.join(hub, ".github/wiki-hub"), { recursive: true });
+  fs.writeFileSync(path.join(hub, ".github/wiki-hub/environment-setup.sh"),
+    version === null ? "#!/usr/bin/env bash\nexit 0\n" : `#!/usr/bin/env bash\nsetup_version="${version}"\nexit 0\n`);
+  return hub;
+}
+
+function runWithVersion(sb, envVersion) {
+  const env = { PATH: process.env.PATH, HOME: sb.home, CLAUDE_CODE_REMOTE: "true" };
+  if (envVersion !== null) env.LLM_WIKI_SETUP_VERSION = envVersion;
+  const r = spawnSync(process.execPath, [SCRIPT, "--setup", sb.checkouts], { env, encoding: "utf8" });
+  return { ...r, last: r.stdout.trim().split("\n").at(-1), md: fs.existsSync(sb.claudeMd) ? fs.readFileSync(sb.claudeMd, "utf8") : "" };
+}
+
+const OUTDATED = "## Outdated environment setup script";
+
+test("--setup: same setup_version as the hub's copy: no outdated notice", () => {
+  const sb = sandbox();
+  hubWithSetupVersion(sb, "0123456789ab");
+  const r = runWithVersion(sb, "0123456789ab");
+  assert.equal(r.status, 0);
+  assert.match(r.last, /^OK: hub detected/);
+  assert.ok(!r.md.includes(OUTDATED));
+});
+
+test("--setup: different or missing setup_version: notice in the rules block, still OK", () => {
+  for (const [envVersion, shown] of [["ba9876543210", "ba9876543210"], [null, "none"], ["", "none"]]) {
+    const sb = sandbox();
+    hubWithSetupVersion(sb, "0123456789ab");
+    const r = runWithVersion(sb, envVersion);
+    assert.equal(r.status, 0);
+    assert.match(r.last, /^OK: hub detected/);
+    assert.match(r.stdout, new RegExp(`setup script outdated: environment ${shown}.*, hub 0123456789ab`));
+    assert.equal(r.md.split(OUTDATED).length, 2);
+    assert.ok(r.md.indexOf(OUTDATED) < r.md.indexOf("<!-- wiki-hub:end -->"));
+  }
+});
+
+test("--setup: a hub without a versioned setup script: nothing to compare", () => {
+  const sb = sandbox();
+  hubWithSetupVersion(sb, null);
+  const r = runWithVersion(sb, null);
+  assert.equal(r.status, 0);
+  assert.ok(!r.md.includes(OUTDATED));
+  assert.ok(!r.stdout.includes("outdated"));
+});
