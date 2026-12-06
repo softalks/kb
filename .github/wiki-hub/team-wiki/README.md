@@ -25,9 +25,12 @@ llm-wiki designs `.wiki/` as a single-machine wiki, so it adds it to
 4. Every `raw/` source has `access: public | team | private`.
    - `private` does not go in.
    - With `audience: public`, `team` does not go in either.
-5. In `source:`, only a URL, a path relative to the repository, or
-   `source: "MANUAL"` for the team's own notes (decisions, meeting
-   conclusions, know-how with no external source).
+5. In `source:`, a URL, a path relative to the repository, or a provenance
+   label of the plugin: `source: "MANUAL"` for the team's own notes
+   (decisions, meeting conclusions, know-how with no external source) and
+   `source: session` for notes taken from a session (`/wiki:ll` writes it; add
+   `access:` before saving).
+   Never an absolute path.
 6. No binaries are downloaded. With `/wiki:collect`, use `--media reference`.
 7. Session and feedback capture are disabled (`.sessions/config.json`). Do not
    enable them.
@@ -37,8 +40,12 @@ llm-wiki designs `.wiki/` as a single-machine wiki, so it adds it to
 - **Every change goes through a branch and a pull request, one operation per
   pull request.**
   - Ingest and compile go in the same pull request; otherwise the source may
-    stay uncompiled when other branches are merged.
+    stay uncompiled when other branches are merged. If someone asks to save a
+    source without compiling it, ask whether the compile goes in the same pull
+    request; if not, say so in the pull request.
   - `lint --fix` and `compile --full` go in separate maintenance pull requests.
+    Elsewhere, run `--fix` on a disposable copy of `.wiki/` and apply by hand
+    only the index rows it proposes.
 - **Approvals:** the pull request is the record of who approves.
   - An approved Idea (`approved_at`), a verified article (`verified`) or a
     thesis verdict count as approved when their pull request is approved by
@@ -54,7 +61,9 @@ llm-wiki designs `.wiki/` as a single-machine wiki, so it adds it to
     the references.
 - **CI** (`.github/workflows/wiki.yml`) checks every pull request that touches
   `.wiki/`:
-  - `llm-wiki lint`, which fails only on critical findings;
+  - `llm-wiki lint`, which fails only on critical findings. The verdict is the
+    exit code: the `Result:` line counts findings of every level and can say
+    `FAIL` while the check passes;
   - the same privacy and size checks as the hook.
 - **Hook before every push:**
   - In Claude Code cloud containers, `scripts/cloud.sh` enables it.
