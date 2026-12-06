@@ -188,6 +188,7 @@ this in place.
    | `cloud.sh` | `scripts/cloud.sh` (executable); if the repository already has one, add its hook step to it |
    | `wiki-ci.yml` | `.github/workflows/wiki.yml` |
    | `pull_request_template.md` | `.github/pull_request_template.md` (if one exists, append its section) |
+   | `claude-settings.json` | `.claude/settings.json`: lets a child cloud session report back to its orchestrating session with `send_message` without a permission prompt (only read in sessions with that repository alone); if one exists, add its `permissions.allow` entry |
 
 4. Assign a stable identity. First simulate it:
    `llm-wiki identity assign --local --json` (without `--apply`) must report
