@@ -5,7 +5,6 @@
     "environment-setup.sh": "61d45b85f278c1021226275ce64292096097bb34a5d165feaff23afe608d5f88",
     "environment-setup.test.mjs": "4fbec5355cf3d943f729870dc3b75bb334f50f8ff63376db17a32e44b50257b8",
     "team-wiki.test.mjs": "6eb3a01faf9fca3ba26d2fcb0bfbce2d2341ccdea231df4820b4cb92c7683259",
-    "team-wiki/claude-settings.json": "179883412040480d7a28cf3bbdec5acfd6d19d06f22582b08d5d2b9604ffd635",
     "team-wiki/cloud.sh": "b94f8db44f1460d5ead0d6c2c8a8b8edb525a94d3cb39bf8eef9bceb488d3dd6",
     "team-wiki/gitattributes.section": "f0b04222ba8c1c5929c37e515da98be95b62db9a88f5fe1c877b76300b0580bd",
     "team-wiki/gitignore.section": "0555ba4e2e7a277de7923cefec14fcd03b27628b4e098ef0780781a6c26d9563",
