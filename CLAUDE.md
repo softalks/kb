@@ -25,9 +25,19 @@ Every session is a new container: whatever is not committed and pushed to
   - `upstream.json` and `upstream.test.mjs`: see "Code and texts".
   - Tests: `node --test .github/wiki-hub/*.test.mjs`, without network and with
     a temporary HOME.
-- Validate with `llm-wiki lint`, run from the hub root. Do not use
-  `llm-wiki lint --fix` without reviewing the report first: it moves to
-  `inbox/.unknown/` any root file it does not recognize.
+- Validate with `llm-wiki lint <path>`, always with the path: without one,
+  the CLI validates the hub configured in `~/.config/llm-wiki/config.json`,
+  whatever the current folder (that is how a lint of this template once
+  validated another hub). The same goes for every topic and every wiki that is
+  not the configured hub. With `--fail-on critical`, the verdict is the exit
+  code, not the `Result:` line, which counts findings of every level.
+- Do not use `llm-wiki lint --fix` without reviewing the report first: it moves
+  to `inbox/.unknown/` any root file it does not recognize.
+- Before adding a new file to the root of the hub or of a `.wiki/`, run the
+  lint on a copy, with the path and without `--fix`. In a nested `.wiki/`, the
+  lint does not accept `.gitignore` or other repository metadata (it does only
+  when the wiki root contains `.git`): its ignore rules go in the project's
+  `.gitignore` with the `.wiki/` prefix. `.wiki/README.md` is accepted.
 
 ## Code and texts
 
@@ -43,6 +53,11 @@ which maintains the **code** in `.github/wiki-hub/` (everything except `*.md`).
 - `upstream.test.mjs` (no network) fails if a code file differs from the
   SHA-256 recorded in `upstream.json`, or is not recorded there. It cannot see
   newer versions in softalks/kb.
+- When comparing hashes of downloaded files, an empty file (SHA-256
+  `e3b0c442…b855`) is a failed download, not a difference. For private
+  repositories use `gh api repos/<owner>/<repo>/contents/<path>` with the
+  header `Accept: application/vnd.github.raw`: their raw URLs return an empty
+  file without an error.
 - In softalks/kb itself, after changing code, regenerate the record with
   `UPDATE_UPSTREAM=1 node --test .github/wiki-hub/upstream.test.mjs`. It also
   refreshes `setup_version` in `environment-setup.sh`.
@@ -60,7 +75,9 @@ it touches only its own repository, is idempotent and exits 0). Then it calls
 - If it finds none, it writes `hub_path: /dev/null/hub`, the "no hub"
   convention, so that commands do not stop to ask where to create one.
 - If it finds two or more, it names them in a `FAIL:` line and configures
-  without a hub.
+  without a hub. The template softalks/kb itself has the structure of a hub: a
+  session with the template and your hub sees two hubs. To maintain the
+  template, open a session without your hub.
 - Without a hub, it also writes a missing-hub notice to `~/.claude/CLAUDE.md`
   (between `<!-- wiki-hub-missing:begin -->` and `<!-- wiki-hub-missing:end -->`,
   leaving the rest alone): if the session defines `LLM_WIKI_HUB_EXPECTED`,
@@ -93,7 +110,16 @@ the repository selector, which keeps the hub.
 - With the plugin, the current directory decides the target: if it has
   `.wiki/`, it writes there. To write to the hub from another repository,
   always use `--wiki <topic>`.
-- When in doubt, ask. Do not copy content between wikis; at most, link.
+- When in doubt, ask.
+- Do not copy content between the hub and a project wiki (`.wiki/`), in
+  either direction; at most, link. Their audiences differ: the hub is
+  personal, and a `.wiki/` belongs to the repository's team (public if the
+  repository is).
+- Between topics of the same hub, link to or cite the other topic's article.
+  The same source may be ingested into two topics when both use it: the copies
+  in `raw/` stay identical (an ingested source is never edited), and each
+  topic compiles its own articles without copying the other's. To withdraw it,
+  `retract --everywhere` covers every topic.
 - When the target is a `.wiki/`, write nothing to the hub, not even to
   `HUB/log.md`, even if the command's protocol asks for it (`research` and
   `assess` do).
@@ -106,7 +132,9 @@ With one repository, the working directory is that repository
 plugin would write to the hub.
 
 - Before using `--local` or writing to a team wiki, `cd /home/user/<repo>`,
-  the repository of that wiki.
+  the repository of that wiki. Right before the command, check with `pwd` and
+  `ls -a` that you are there and that `.git` (and `.wiki/`, once it exists) is
+  present.
 - Never use `--local` from `/home/user` or from outside a repository: it would
   create a `.wiki/` that belongs to no repository and is lost with the
   container.
@@ -139,7 +167,8 @@ this in place.
    - registering it in `local_wikis`.
    The agent must write the master `_index.md`: `lint --fix` does not create
    it. `raw/_index.md` and `wiki/_index.md` must link their subfolders
-   (`## Articles` / `See [articles/_index.md](articles/_index.md)`, and so on),
+   (`## Articles` / `See [articles/_index.md](articles/_index.md)`, and so on,
+   even when the subfolder is empty),
    the format `llm-wiki lint --local --fix` writes; without those links lint
    warns.
 2. In `.wiki/config.md`, set a clear `title` and `audience: team`, or
@@ -160,9 +189,18 @@ this in place.
    | `wiki-ci.yml` | `.github/workflows/wiki.yml` |
    | `pull_request_template.md` | `.github/pull_request_template.md` (if one exists, append its section) |
 
-4. Assign a stable identity: `llm-wiki identity assign --local --apply`.
-5. Validate: `llm-wiki lint --local --fail-on critical` (aim for 0 findings)
-   and `git check-ignore -v .wiki/config.md`, which must print nothing.
+4. Assign a stable identity. First simulate it:
+   `llm-wiki identity assign --local --json` (without `--apply`) must report
+   `status: would-assign` with `slug` and `registry_id` set to `null`, because
+   a team wiki is not registered in the hub; then `--apply` does not touch the
+   hub's `wikis.json`. If they are not `null`, stop: the wiki is in
+   `local_wikis`. Then run `llm-wiki identity assign --local --apply`: it
+   writes `wiki_id` to `.wiki/config.md` and a line to `.wiki/log.md`, and
+   reports `status: partial` because the wiki is not registered, which is
+   expected.
+5. Validate: `llm-wiki lint --local --fail-on critical` (aim for 0 findings;
+   the verdict is the exit code, not the `Result:` line) and
+   `git check-ignore -v .wiki/config.md`, which must print nothing.
 6. Everything goes in a branch and a pull request of the project repository,
    not in `main`.
 
