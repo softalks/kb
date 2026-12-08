@@ -23,8 +23,10 @@ on. The structure, detection and synchronization rules are in
    - **Setup script:** the whole content of
      [.github/wiki-hub/environment-setup.sh](.github/wiki-hub/environment-setup.sh)
      (see [Updating an environment's setup script](#updating-an-environments-setup-script)).
-   - **Environment variables:** `LLM_WIKI_HUB_EXPECTED=<owner>/<hub-repo>`.
-     It tells Claude that this environment expects a hub (see below).
+   - **Environment variables:** `LLM_WIKI_HUB_EXPECTED=1`. It is a plain
+     switch (any value works) that tells Claude this environment expects a
+     hub (see below). It names no repository, so the same environment setup
+     works with any hub.
 3. Optional: translate or adapt the texts (`*.md`), not the code; see
    [Updates](#updates).
 
@@ -49,9 +51,10 @@ goes away. Remove that section if you do not want it.
 llm-wiki without one and adds a notice to `~/.claude/CLAUDE.md`. Environment
 variables do not exist while the setup script runs, but they do in the
 session: if the session defines `LLM_WIKI_HUB_EXPECTED`, Claude warns at the
-start that the hub is missing (the variable says which one) and asks you to
-reopen the session adding the project with "+". Without the variable (for
-example, in an environment for projects only), Claude says nothing.
+start that the hub is missing and asks you to reopen the session adding the
+project with "+". Without the variable (for example, in an environment for
+projects only), Claude says nothing. To keep several hubs, give each its own
+environment, all with the same setup script and `LLM_WIKI_HUB_EXPECTED=1`.
 
 Only one hub per session: a session with two hubs (for example, your hub and a
 clone of this template) is configured without a hub and reports `FAIL:`.

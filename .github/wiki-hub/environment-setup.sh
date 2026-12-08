@@ -12,8 +12,9 @@
 #  2. llm-wiki hub: if a checkout is the hub, configures it
 #     (.github/wiki-hub/wiki-config.mjs --setup). Otherwise configures "no hub"
 #     and adds a missing-hub notice to ~/.claude/CLAUDE.md, which Claude shows
-#     only if the session defines LLM_WIKI_HUB_EXPECTED (the environment's
-#     variables do not exist while this script runs, but do in the session).
+#     only if the session defines LLM_WIKI_HUB_EXPECTED, a plain switch (any
+#     value, e.g. 1; the environment's variables do not exist while this
+#     script runs, but do in the session).
 # It does not depend on nullglob and always exits 0, because a failed setup
 # script keeps the session from starting: problems go to lines with FAIL:.
 
@@ -21,7 +22,7 @@
 # with the value below left empty (a test keeps it in sync). When the hub is
 # present, wiki-config.mjs compares it with the hub's own copy of this file and
 # tells Claude to warn the user if the environment's copy is outdated.
-setup_version="f3e2059db231"
+setup_version="021086d2eb23"
 
 # --- 1. Project preparation -------------------------------------------------
 n=0
@@ -66,8 +67,8 @@ At the start of the session, before anything else, run
 \`printenv LLM_WIKI_HUB_EXPECTED\`:
 
 - If it prints a value, this environment expects a hub. Tell the user right
-  away that the hub is missing (the value says which one) and that whatever
-  would go to the hub in this session is lost with the container. Ask them to
+  away that the hub is missing and that whatever would go to the hub in this
+  session is lost with the container. Ask them to
   open a new session in this environment and add the project with the "+"
   button of the repository selector, which keeps the hub (a click, Enter or
   Shift+click replaces it); if there are several hubs, with only one of them.

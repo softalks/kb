@@ -165,10 +165,12 @@ test("the notice tells Claude to check LLM_WIKI_HUB_EXPECTED in the session, and
   assert.match(block, /`printenv LLM_WIKI_HUB_EXPECTED`/);
   assert.match(block, /"\+"/);
   assert.match(block, /If it prints nothing, say nothing/);
+  // The variable is a plain switch: the notice names no repository.
+  assert.doesNotMatch(block, /which one/);
   assert.doesNotMatch(block, /\$b|\$e|\\`/, "heredoc must be expanded exactly once");
   // Same result whether or not the variable happens to exist while the script runs.
   const sb2 = sandbox();
-  runSetup(sb2, { env: { LLM_WIKI_HUB_EXPECTED: "owner/wiki-hub" } });
+  runSetup(sb2, { env: { LLM_WIKI_HUB_EXPECTED: "1" } });
   assert.equal(read(sb2.claudeMd), md);
 });
 
