@@ -41,7 +41,7 @@ Chrome** (not other Chromium browsers) and a paid Claude plan.
       environment named "LLM wiki" with:
       - repository: <OWNER>/<HUB>
       - network access: Full
-      - environment variable: LLM_WIKI_HUB_EXPECTED=<OWNER>/<HUB>
+      - environment variable: LLM_WIKI_HUB_EXPECTED=1
       - setup script: open
         https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh
         in a new tab, press Ctrl+A and Ctrl+C there (Cmd on a Mac), go back and
@@ -76,8 +76,8 @@ If you prefer to do it by hand, follow Part 1.
    - **Repository:** your hub, as the environment's predefined repository.
    - **Network:** the access your work needs (the setup script itself needs
      none).
-   - **Environment variable:** `LLM_WIKI_HUB_EXPECTED=<owner>/<hub>`, for
-     example `ana/wiki-hub`.
+   - **Environment variable:** `LLM_WIKI_HUB_EXPECTED=1`, a plain switch
+     (any value works; it names no repository).
    - **Setup script:** open
      <https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh>,
      copy **all** of it and paste it.
