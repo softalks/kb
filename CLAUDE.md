@@ -80,8 +80,9 @@ it touches only its own repository, is idempotent and exits 0). Then it calls
   template, open a session without your hub.
 - Without a hub, it also writes a missing-hub notice to `~/.claude/CLAUDE.md`
   (between `<!-- wiki-hub-missing:begin -->` and `<!-- wiki-hub-missing:end -->`,
-  leaving the rest alone): if the session defines `LLM_WIKI_HUB_EXPECTED`,
-  Claude warns at the start that the hub is missing; otherwise it says nothing.
+  leaving the rest alone): if the session defines `LLM_WIKI_HUB_EXPECTED`
+  with a value other than `0`, Claude warns at the start that the hub is
+  missing; otherwise it says nothing.
   Environment variables do not exist while the setup script runs, so the check
   happens in the session.
 - With a hub, it compares the environment's `setup_version` with the hub's

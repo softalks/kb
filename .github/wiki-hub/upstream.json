@@ -2,8 +2,8 @@
   "upstream": "https://github.com/softalks/kb",
   "note": "SHA-256 of the code files in .github/wiki-hub/ as published in softalks/kb. Do not edit by hand; see upstream.test.mjs.",
   "files": {
-    "environment-setup.sh": "4fdab3830241ce6c17c84dcf2f843244c32395c203fbd7b3f1bc936698b4cd50",
-    "environment-setup.test.mjs": "68973d190c8a65db2f29e58b58152f7ad26d16f11660c09afcfe746104b0b695",
+    "environment-setup.sh": "f011603ddf8b1a491bee779eb461c53ec0b21a4dc571c6aedc7cf3eccd3d5b38",
+    "environment-setup.test.mjs": "4f259e47b293ddaa8da524438a0f42bcd85be4d85be8bb5e5ca28adfa9e2b9cf",
     "team-wiki.test.mjs": "6eb3a01faf9fca3ba26d2fcb0bfbce2d2341ccdea231df4820b4cb92c7683259",
     "team-wiki/cloud.sh": "b94f8db44f1460d5ead0d6c2c8a8b8edb525a94d3cb39bf8eef9bceb488d3dd6",
     "team-wiki/gitattributes.section": "f0b04222ba8c1c5929c37e515da98be95b62db9a88f5fe1c877b76300b0580bd",

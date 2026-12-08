@@ -164,7 +164,9 @@ test("the notice tells Claude to check LLM_WIKI_HUB_EXPECTED in the session, and
   assert.match(block, /without a hub: no repository of this session is an llm-wiki hub\./);
   assert.match(block, /`printenv LLM_WIKI_HUB_EXPECTED`/);
   assert.match(block, /"\+"/);
-  assert.match(block, /If it prints nothing, say nothing/);
+  assert.match(block, /If it prints nothing or 0, say nothing/);
+  // 0 switches the notice off as if the variable were unset.
+  assert.match(block, /If it prints a value other than 0, this environment expects a hub/);
   // The variable is a plain switch: the notice names no repository.
   assert.doesNotMatch(block, /which one/);
   assert.doesNotMatch(block, /\$b|\$e|\\`/, "heredoc must be expanded exactly once");
@@ -259,7 +261,8 @@ test("the environment's copy matches the hub's: no outdated notice", () => {
 
 test("the hub has a newer setup script: outdated notice with both versions, exit 0", () => {
   const sb = sandbox();
-  const newer = SETUP_TEXT.replace("# --- 1. Project preparation", "# newer\n# --- 1. Project preparation");
+  const newer = SETUP_TEXT.replace(/\nexit 0\n$/, "\n# newer\nexit 0\n");
+  assert.notEqual(newer, SETUP_TEXT);
   const hubVersion = setupVersion(newer);
   makeHub(path.join(sb.checkouts, "wiki"), { setupText: withVersion(newer, hubVersion) });
   const r = runSetup(sb);
@@ -303,6 +306,9 @@ test("the script fits the setup script field and keeps its guarantees", () => {
   assert.ok(text.endsWith("\nexit 0\n"), "ends with exit 0");
   assert.equal(lines.at(-1), "");
   assert.ok(lines.length - 1 <= 100, `${lines.length - 1} lines (at most 100)`);
+  // update_environment accepts at most 4096 bytes per call, the other fields
+  // included: keep the script well below so that Claude can apply it.
+  assert.ok(Buffer.byteLength(text) <= 3600, `${Buffer.byteLength(text)} bytes (at most 3600)`);
   for (const [i, l] of lines.entries()) {
     assert.ok(Buffer.byteLength(l) <= 200, `line ${i + 1} is over 200 bytes`);
     assert.doesNotMatch(l, /[\x00-\x08\x0b-\x1f\x7f\r]/, `line ${i + 1} has a control character`);

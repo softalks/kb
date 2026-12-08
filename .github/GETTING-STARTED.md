@@ -77,7 +77,7 @@ If you prefer to do it by hand, follow Part 1.
    - **Network:** the access your work needs (the setup script itself needs
      none).
    - **Environment variable:** `LLM_WIKI_HUB_EXPECTED=1`, a plain switch
-     (any value works; it names no repository).
+     (`0` turns it off; it names no repository).
    - **Setup script:** open
      <https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh>,
      copy **all** of it and paste it.

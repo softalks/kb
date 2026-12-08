@@ -24,9 +24,9 @@ on. The structure, detection and synchronization rules are in
      [.github/wiki-hub/environment-setup.sh](.github/wiki-hub/environment-setup.sh)
      (see [Updating an environment's setup script](#updating-an-environments-setup-script)).
    - **Environment variables:** `LLM_WIKI_HUB_EXPECTED=1`. It is a plain
-     switch (any value works) that tells Claude this environment expects a
-     hub (see below). It names no repository, so the same environment setup
-     works with any hub.
+     switch that tells Claude this environment expects a hub (see below):
+     `0`, or no variable, turns it off. It names no repository, so the same
+     environment works with any hub.
 3. Optional: translate or adapt the texts (`*.md`), not the code; see
    [Updates](#updates).
 
@@ -50,11 +50,13 @@ goes away. Remove that section if you do not want it.
 **Forgotten hub.** If the session has no hub, the setup script configures
 llm-wiki without one and adds a notice to `~/.claude/CLAUDE.md`. Environment
 variables do not exist while the setup script runs, but they do in the
-session: if the session defines `LLM_WIKI_HUB_EXPECTED`, Claude warns at the
-start that the hub is missing and asks you to reopen the session adding the
-project with "+". Without the variable (for example, in an environment for
-projects only), Claude says nothing. To keep several hubs, give each its own
-environment, all with the same setup script and `LLM_WIKI_HUB_EXPECTED=1`.
+session: if the session defines `LLM_WIKI_HUB_EXPECTED` with a value other
+than `0`, Claude warns at the start that the hub is missing and asks you to
+reopen the session adding the project with "+". With `0` or without the
+variable (for example, in an environment for projects only, or while you work
+with team wikis alone), Claude says nothing. With several hubs, one
+environment serves them all: pick the hub in the repository selector when you
+start the session.
 
 Only one hub per session: a session with two hubs (for example, your hub and a
 clone of this template) is configured without a hub and reports `FAIL:`.
@@ -87,8 +89,9 @@ fresh container. To force one, change the set of repositories, or the
 environment's setup script or network settings. See
 [GETTING-STARTED.md](.github/GETTING-STARTED.md).
 
-The file stays within the limits `update_environment` accepts (at most 100
-lines of at most 200 bytes each, no control characters); a test checks it.
+The file stays within the limits `update_environment` accepts (at most 4096
+bytes per call, 100 lines of at most 200 bytes each, no control characters):
+a test keeps it under 3600 bytes, leaving room for the call's other fields.
 
 ## Manual use
 
