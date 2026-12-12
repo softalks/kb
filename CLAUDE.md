@@ -47,13 +47,6 @@ calls `wiki-config.mjs --setup` on the folder that holds the checkouts:
   without a hub. The template softalks/kb itself has the structure of a hub: a
   session with the template and your hub sees two hubs. To maintain the
   template, open a session without your hub.
-- Without a hub, it also writes a missing-hub notice to `~/.claude/CLAUDE.md`
-  (between `<!-- wiki-hub-missing:begin -->` and `<!-- wiki-hub-missing:end -->`,
-  leaving the rest alone): if the session defines `LLM_WIKI_HUB_EXPECTED`
-  with a value other than `0`, Claude warns at the start that the hub is
-  missing; otherwise it says nothing.
-  Environment variables do not exist while the setup script runs, so the check
-  happens in the session.
 - With a hub, it compares the environment's `setup_version` with the hub's
   `environment-setup.sh`; if they differ, the rules block in
   `~/.claude/CLAUDE.md` gets an "Outdated environment setup script" notice:

@@ -40,7 +40,6 @@ Chrome** (not other Chromium browsers) and a paid Claude plan.
       environment named "LLM wiki" with:
       - repository: <OWNER>/<HUB>
       - network access: Full
-      - environment variable: LLM_WIKI_HUB_EXPECTED=1
       - setup script: open
         https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh
         in a new tab, press Ctrl+A and Ctrl+C there (Cmd on a Mac), go back and
@@ -75,8 +74,6 @@ If you prefer to do it by hand, follow Part 1.
    - **Repository:** your hub, as the environment's predefined repository.
    - **Network:** the access your work needs (the setup script itself needs
      none).
-   - **Environment variable:** `LLM_WIKI_HUB_EXPECTED=1`, a plain switch
-     (`0` turns it off; it names no repository).
    - **Setup script:** open
      <https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh>,
      copy **all** of it and paste it.
@@ -86,8 +83,7 @@ If you prefer to do it by hand, follow Part 1.
 - Start the session in **LLM wiki**. Your hub is already selected.
 - To work on a project, add it with the **"+"** button of the repository
   selector. A plain click, Enter or Shift+click **replace** the hub, leaving
-  only the project; if that happens, the session warns you at the start:
-  open a new one and use "+".
+  only the project; if that happens, open a new session and use "+".
 
 ## Part 3: maintenance
 
