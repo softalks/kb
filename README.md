@@ -20,9 +20,8 @@ on. The structure, detection and synchronization rules are in
 2. Create a cloud environment for working with the hub, for example
    **LLM wiki** (any name works):
    - **Repositories:** your hub as the environment's predefined repository.
-   - **Setup script:** the whole content of
-     [.github/wiki-hub/environment-setup.sh](.github/wiki-hub/environment-setup.sh)
-     (see [Updating an environment's setup script](#updating-an-environments-setup-script)).
+   - **Setup script:** the block under
+     [Setup script](.github/GETTING-STARTED.md#setup-script) in the guide.
 3. Optional: translate or adapt the hub to your needs; see
    [Updates](#updates).
 
@@ -49,27 +48,13 @@ session.
 Only one hub per session: a session with two hubs (for example, your hub and a
 clone of this template) is configured without a hub and reports `FAIL:`.
 
-## Updating an environment's setup script
+## Reused containers
 
-Environments keep a **copy** of their setup script: changes to
-`environment-setup.sh` do not reach them by themselves. For each environment
-that uses it, either:
-
-- paste the whole file into the environment's settings (Setup script),
-  replacing the previous script; or
-- from a session that runs **in that environment**, ask Claude to apply the
-  file with `update_environment` (it can only edit the environment of its own
-  session, and you approve the change).
-
-**Reused containers.** A new session with exactly the same repositories as a
-recent one may reuse its container without running the setup script again:
-changes to the hub's rules wait for the next fresh container. To force one, change the set of repositories, or the
-environment's setup script or network settings. See
+A new session with exactly the same repositories as a recent one may reuse its
+container without running the setup script again: changes to the hub's rules
+wait for the next fresh container. To force one, change the set of
+repositories, or the environment's setup script or network settings. See
 [GETTING-STARTED.md](.github/GETTING-STARTED.md).
-
-The file stays within the limits `update_environment` accepts (at most 4096
-bytes per call, 100 lines of at most 200 bytes each, no control characters):
-a test keeps it under 3600 bytes, leaving room for the call's other fields.
 
 ## Manual use
 

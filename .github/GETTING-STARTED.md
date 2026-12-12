@@ -41,10 +41,10 @@ Chrome** (not other Chromium browsers) and a paid Claude plan.
       - repository: <OWNER>/<HUB>
       - network access: Full
       - setup script: open
-        https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh
-        in a new tab, press Ctrl+A and Ctrl+C there (Cmd on a Mac), go back and
-        paste it with Ctrl+V into the setup script field, replacing anything in
-        it. Do not use the dialog's "Copy script" button.
+        https://github.com/softalks/kb/blob/main/.github/GETTING-STARTED.md
+        in a new tab, copy the code block under "Setup script" there, go back
+        and paste it into the setup script field, replacing anything in it. Do
+        not use the dialog's "Copy script" button.
       Save the environment, reopen it and check every value.
    4. Start a new session in "LLM wiki" with only <OWNER>/<HUB> and send:
       "Run cat ~/.config/llm-wiki/config.json and tell me hub_path."
@@ -74,9 +74,7 @@ If you prefer to do it by hand, follow Part 1.
    - **Repository:** your hub, as the environment's predefined repository.
    - **Network:** the access your work needs (the setup script itself needs
      none).
-   - **Setup script:** open
-     <https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh>,
-     copy **all** of it and paste it.
+   - **Setup script:** the block under [Setup script](#setup-script).
 
 ## Part 2: every day
 
@@ -85,12 +83,26 @@ If you prefer to do it by hand, follow Part 1.
   selector. A plain click, Enter or Shift+click **replace** the hub, leaving
   only the project; if that happens, open a new session and use "+".
 
-## Part 3: maintenance
+## Setup script
 
-Environments keep a **copy** of their setup script. When
-`.github/wiki-hub/environment-setup.sh` changes in your hub, update every
-environment that uses it: paste the whole file again, or ask Claude to apply
-it with `update_environment` from a session that runs **in that environment**.
+Paste this into the environment's settings (Setup script). It runs in every
+new container, after the repositories are cloned and before Claude Code
+starts:
+
+```bash
+#!/usr/bin/env bash
+# llm-wiki: configures the hub found among the session's repositories.
+for f in */.github/wiki-hub/wiki-config.mjs; do
+  [ -f "$f" ] && { node "$f" --setup "$PWD"; exit 0; }
+done
+# No hub in this session: say so to llm-wiki, keeping any existing file.
+c=~/.config/llm-wiki/config.json
+mkdir -p "${c%/*}"
+[ -e "$c" ] || echo '{ "hub_path": "/dev/null/hub" }' > "$c"
+exit 0
+```
+
+## Part 3: maintenance
 
 **Reused containers.** A new session with exactly the same repositories as a
 recent one may reuse its container: the repositories are updated, but the

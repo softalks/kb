@@ -17,8 +17,6 @@ lost, and later sessions see only what has been merged into `main`.
 - The hub's tools are in `.github/wiki-hub/`, because `.github/` is the only
   metadata folder the plugin's lint leaves alone:
   - `wiki-config.mjs`: detects the hub and writes `~/.config/llm-wiki/config.json`.
-  - `environment-setup.sh`: the whole setup script of the cloud environment,
-    to paste as is.
   - `user-claude.md`: template of the rules written to `~/.claude/CLAUDE.md`.
   - Tests: `node --test .github/wiki-hub/*.test.mjs`, without network and with
     a temporary HOME.
@@ -35,9 +33,9 @@ lost, and later sessions see only what has been merged into `main`.
 
 ## How the hub is found
 
-The environment's setup script (`environment-setup.sh`) runs in every new
-container, after cloning the repositories and before Claude Code starts. It
-calls `wiki-config.mjs --setup` on the folder that holds the checkouts:
+The environment's setup script (the block in `.github/GETTING-STARTED.md`)
+runs in every new container, after cloning the repositories and before Claude
+Code starts. It calls `wiki-config.mjs --setup` on the folder that holds the checkouts:
 
 - If it finds a hub, it writes its absolute path to `hub_path` and rewrites
   the rules in `~/.claude/CLAUDE.md`.
@@ -48,9 +46,7 @@ calls `wiki-config.mjs --setup` on the folder that holds the checkouts:
   session with the template and your hub sees two hubs. To maintain the
   template, open a session without your hub.
 
-`config.json` is never overwritten. Environments keep a copy of the setup
-script: see the README for how to update it.
-A new session with the same repositories as a recent one may reuse its
+`config.json` is never overwritten. A new session with the same repositories as a recent one may reuse its
 container without running the setup script: `~/.claude/CLAUDE.md` and the
 configuration are then the previous session's.
 
