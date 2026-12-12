@@ -45,8 +45,8 @@ llm-wiki without one and says nothing. With several hubs, one environment
 serves them all: pick the hub in the repository selector when you start the
 session.
 
-Only one hub per session: a session with two hubs (for example, your hub and a
-clone of this template) is configured without a hub and reports `FAIL:`.
+Only one hub per session: with two hubs (for example, your hub and a clone of
+this template), the setup script uses the last one in alphabetical order.
 
 ## Reused containers
 
@@ -55,16 +55,6 @@ container without running the setup script again: changes to the hub's rules
 wait for the next fresh container. To force one, change the set of
 repositories, or the environment's setup script or network settings. See
 [GETTING-STARTED.md](.github/GETTING-STARTED.md).
-
-## Manual use
-
-```bash
-node .github/wiki-hub/wiki-config.mjs --list-hubs ..   # list hubs, read-only
-node .github/wiki-hub/wiki-config.mjs .                # configure this hub (if there is no config)
-node .github/wiki-hub/wiki-config.mjs                  # configure "no hub"
-node --test .github/wiki-hub/*.test.mjs                # tests
-llm-wiki lint                                          # validate the hub
-```
 
 ## Updates
 

@@ -14,12 +14,9 @@ lost, and later sessions see only what has been merged into `main`.
 - Content lives in topic wikis inside `topics/<slug>/`. They are created with
   `/wiki init <topic>` and registered in `wikis.json` with relative paths
   (`topics/<slug>`), never absolute ones.
-- The hub's tools are in `.github/wiki-hub/`, because `.github/` is the only
-  metadata folder the plugin's lint leaves alone:
-  - `wiki-config.mjs`: detects the hub and writes `~/.config/llm-wiki/config.json`.
-  - `user-claude.md`: template of the rules written to `~/.claude/CLAUDE.md`.
-  - Tests: `node --test .github/wiki-hub/*.test.mjs`, without network and with
-    a temporary HOME.
+- `.github/wiki-hub/user-claude.md` holds the rules that the setup script
+  copies to `~/.claude/CLAUDE.md`. It is in `.github/` because that is the only
+  metadata folder the plugin's lint leaves alone.
 - Validate with `llm-wiki lint <path>`, always with the path: without one,
   the CLI validates the hub configured in `~/.config/llm-wiki/config.json`,
   whatever the current folder (that is how a lint of this template once
@@ -35,20 +32,21 @@ lost, and later sessions see only what has been merged into `main`.
 
 The environment's setup script (the block in `.github/GETTING-STARTED.md`)
 runs in every new container, after cloning the repositories and before Claude
-Code starts. It calls `wiki-config.mjs --setup` on the folder that holds the checkouts:
+Code starts. It looks among the checkouts for a hub:
 
-- If it finds a hub, it writes its absolute path to `hub_path` and rewrites
-  the rules in `~/.claude/CLAUDE.md`.
+- If it finds one, it writes its absolute path to `hub_path` in
+  `~/.config/llm-wiki/config.json` and copies the rules of `user-claude.md` to
+  `~/.claude/CLAUDE.md`.
 - If it finds none, it writes `hub_path: /dev/null/hub`, the "no hub"
   convention, so that commands do not stop to ask where to create one.
-- If it finds two or more, it names them in a `FAIL:` line and configures
-  without a hub. The template softalks/kb itself has the structure of a hub: a
-  session with the template and your hub sees two hubs. To maintain the
+- If it finds two or more, it uses the last one in alphabetical order. The
+  template softalks/kb itself has the structure of a hub: to maintain the
   template, open a session without your hub.
 
-`config.json` is never overwritten. A new session with the same repositories as a recent one may reuse its
-container without running the setup script: `~/.claude/CLAUDE.md` and the
-configuration are then the previous session's.
+An existing `config.json` is not overwritten. A new session with the same
+repositories as a recent one may reuse its container without running the setup
+script: `~/.claude/CLAUDE.md` and the configuration are then the previous
+session's.
 
 **Limitation:** the hub must be among the session's repositories from the
 start. A repository added mid-session is not detected, because the setup

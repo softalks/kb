@@ -91,14 +91,17 @@ starts:
 
 ```bash
 #!/usr/bin/env bash
-# llm-wiki: configures the hub found among the session's repositories.
-for f in */.github/wiki-hub/wiki-config.mjs; do
-  [ -f "$f" ] && { node "$f" --setup "$PWD"; exit 0; }
+# llm-wiki: finds the hub among the session's repositories and configures it.
+# A hub is a repository with _index.md and wikis.json at its root.
+hub=/dev/null/hub   # means "no hub"
+for d in */; do
+  [ -f "$d/_index.md" ] && [ -f "$d/wikis.json" ] && hub="$PWD/${d%/}"
 done
-# No hub in this session: say so to llm-wiki, keeping any existing file.
 c=~/.config/llm-wiki/config.json
-mkdir -p "${c%/*}"
-[ -e "$c" ] || echo '{ "hub_path": "/dev/null/hub" }' > "$c"
+mkdir -p "${c%/*}" ~/.claude
+[ -e "$c" ] || echo "{ \"hub_path\": \"$hub\" }" > "$c"
+r="$hub/.github/wiki-hub/user-claude.md"
+[ -f "$r" ] && sed "s|{{HUB}}|$hub|g" "$r" >> ~/.claude/CLAUDE.md
 exit 0
 ```
 
