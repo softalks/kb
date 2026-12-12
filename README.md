@@ -32,9 +32,6 @@ Two repositories are involved:
      none).
    - **Setup script:** the block under [Setup script](#setup-script).
 
-Claude in Chrome can do most of this for you: see
-[Set up with Claude in Chrome](#set-up-with-claude-in-chrome).
-
 ## Setup script
 
 Paste this into the environment's settings (Setup script). It runs in every
@@ -72,50 +69,3 @@ exit 0
 - The hub is synchronized like any other repository of a cloud session: Claude
   pushes its changes to the session's `claude/*` branch and you merge them
   through a pull request. Later sessions see only what is in `main`.
-
-## Set up with Claude in Chrome
-
-Claude in Chrome can do almost all of the set-up for you. It needs **Google
-Chrome** (not other Chromium browsers) and a paid Claude plan.
-
-1. Install the extension from <https://claude.com/chrome> or the
-   [Chrome Web Store](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn),
-   and open its side panel.
-2. Paste this prompt into the side panel, replacing `<OWNER>` (your GitHub
-   user or organization) and `<HUB>` (the name of your hub repository):
-
-   ```text
-   Set up llm-wiki for me in Claude Code on the web. Rule for every step you
-   cannot do yourself (claude.ai's Plugins page, GitHub confirmations with
-   GitHub Mobile or password, signing in again, or any block or error): do not
-   skip it and do not just stop. Guide me through it with precise instructions
-   (where to go, what to click, what to paste), wait until I confirm, and then
-   check that the step is really done before you continue.
-
-   0. Plugin (I must do it: you cannot use claude.ai's Plugins page). Guide
-      me: in claude.ai open Plugins, add the marketplace
-      https://github.com/softalks/llm-wiki (not softalks/kb, which is not a
-      marketplace), open the plugin "wiki" and click Add. Adding the
-      marketplace alone does not install the plugin.
-   1. On https://github.com/softalks/kb use "Use this template" > "Create a new
-      repository": owner <OWNER>, name <HUB>, Private. Check that it exists.
-   2. Install the Claude GitHub App (https://github.com/apps/claude) on
-      <OWNER>/<HUB>. If the app is already installed with selected
-      repositories, add <OWNER>/<HUB> to them. Check that it is listed.
-   3. On https://claude.ai/code open the environment selector and create an
-      environment named "LLM wiki" with:
-      - repository: <OWNER>/<HUB>
-      - network access: Full
-      - setup script: open https://github.com/softalks/kb#setup-script in a
-        new tab, copy the code block under "Setup script" there, go back and
-        paste it into the setup script field, replacing anything in it. Do
-        not use the dialog's "Copy script" button.
-      Save the environment, reopen it and check every value.
-   4. Start a new session in "LLM wiki" with only <OWNER>/<HUB> and send:
-      "Run cat ~/.config/llm-wiki/config.json and tell me hub_path."
-      Check that hub_path ends in /<HUB>, then tell me what you did.
-   ```
-
-3. Approve GitHub's confirmations and sign in to claude.ai again when asked;
-   Claude guides you through them and through installing the plugin, which
-   it cannot do itself.
