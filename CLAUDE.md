@@ -82,11 +82,6 @@ the repository selector, which keeps the hub.
   topic compiles its own articles without copying the other's. To withdraw it,
   `retract --everywhere` covers every topic.
 
-A project repository may have its own wiki in `.wiki/`. It belongs to that
-project, not to the hub:
-
-- Never register a project's `.wiki/` in this hub's `wikis.json`.
-
 ## Sessions and feedback: disabled
 
 `.sessions/config.json` (committed, `enabled: false`) disables session and

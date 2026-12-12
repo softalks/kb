@@ -4,7 +4,6 @@ This session has the llm-wiki hub at `{{HUB}}`, already configured in
 `~/.config/llm-wiki/config.json`. Before writing to the hub, read
 `{{HUB}}/CLAUDE.md`: it holds the structure and synchronization rules.
 
-- Never register a project's `.wiki/` in the hub's `wikis.json`.
 - Do not enable session or feedback capture.
 - If it is unclear whether something belongs to a project or is general, ask.
 - The hub is its own git repository and follows the same flow as the others:
