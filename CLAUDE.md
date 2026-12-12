@@ -85,9 +85,6 @@ the repository selector, which keeps the hub.
 A project repository may have its own wiki in `.wiki/`. It belongs to that
 project, not to the hub:
 
-- When the target is a `.wiki/`, write nothing to the hub, not even to
-  `HUB/log.md`, even if the command's protocol asks for it (`research` and
-  `assess` do).
 - Never register a project's `.wiki/` in this hub's `wikis.json`.
 
 ## Sessions and feedback: disabled
