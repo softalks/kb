@@ -7,8 +7,7 @@ repository so that it survives Claude Code's ephemeral cloud containers.
 
 The hub works as the main repository of a session, in sessions devoted to the
 wiki, and as a secondary repository, cloned next to the repository being worked
-on. The structure, detection and synchronization rules are in
-[CLAUDE.md](CLAUDE.md).
+on.
 
 > **New here?** Start with [GETTING-STARTED.md](.github/GETTING-STARTED.md):
 > plugin, hub, environment and daily use, step by step.
