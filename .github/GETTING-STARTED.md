@@ -111,8 +111,8 @@ If you prefer to do it by hand, follow Part 1.
 ## Part 4: maintenance
 
 Environments keep a **copy** of their setup script. When
-`.github/wiki-hub/environment-setup.sh` changes in softalks/kb (and in your
-hub, after you copy the code), update every environment that uses it: paste
+`.github/wiki-hub/environment-setup.sh` changes in your hub, update every
+environment that uses it: paste
 the whole file again, or ask Claude to apply it with `update_environment` from
 a session that runs **in that environment**. If you forget, sessions with the
 hub warn that the environment's setup script is outdated.
@@ -125,5 +125,5 @@ the outdated-script warning are delayed, until the next fresh container. To
 force one, change the set of repositories (add or remove one), or change the
 environment's setup script or network settings.
 
-To update your hub's code, copy the code files of `.github/wiki-hub/` and
-`upstream.json` from softalks/kb together (see the hub's README).
+To take an improvement from softalks/kb, copy the files you want into your
+hub (see the hub's README).

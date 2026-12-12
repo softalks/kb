@@ -96,8 +96,7 @@ export function outdatedSetupNotice(hub, envVersion = process.env.LLM_WIKI_SETUP
       "to update it: paste the whole file `.github/wiki-hub/environment-setup.sh` of the hub",
       "repository into the environment's settings (Setup script), replacing the old one, or",
       "ask Claude to apply it with update_environment from a session that runs in that",
-      "environment (it can only edit the environment of its own session). If the environment's",
-      "copy is the newer one, update the hub's code from softalks/kb instead.",
+      "environment (it can only edit the environment of its own session).",
     ].join("\n"),
   };
 }
@@ -135,7 +134,7 @@ export function main(argv) {
     if (!fs.existsSync(second)) return [`FAIL: ${second} does not exist`];
     if (first === "--setup") return setup(second);
     const hubs = listHubs(second);
-    return [...hubs, `OK: ${hubs.length} hub(s) en ${path.resolve(second)}`];
+    return [...hubs, `OK: ${hubs.length} hub(s) in ${path.resolve(second)}`];
   }
   if (argv.length > 1 || first.startsWith("--")) {
     return ["FAIL: usage: wiki-config.mjs [<dir> | --list-hubs <dir> | --setup <dir>]"];

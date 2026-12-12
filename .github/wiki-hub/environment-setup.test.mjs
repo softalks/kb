@@ -21,7 +21,7 @@ const NOTICE_END = "<!-- wiki-hub-missing:end -->";
 const OUTDATED = "## Outdated environment setup script";
 const SETUP_TEXT = fs.readFileSync(SETUP_SH, "utf8");
 const VERSION_LINE = /^setup_version="([0-9a-f]*)"$/m;
-// Same rule as upstream.test.mjs: SHA-256 of the file with the value left empty.
+// setup_version: first 12 hex digits of the SHA-256 of the file with the value left empty.
 const setupVersion = (text) => crypto.createHash("sha256")
   .update(text.replace(VERSION_LINE, 'setup_version=""')).digest("hex").slice(0, 12);
 const withVersion = (text, v) => text.replace(VERSION_LINE, `setup_version="${v}"`);
@@ -247,7 +247,7 @@ test("setup_version is the SHA-256 prefix of the file with the value left empty"
   const m = SETUP_TEXT.match(VERSION_LINE);
   assert.ok(m, "setup_version line");
   assert.equal(m[1], setupVersion(SETUP_TEXT),
-    "outdated setup_version: in softalks/kb run UPDATE_UPSTREAM=1 node --test .github/wiki-hub/upstream.test.mjs");
+    `outdated setup_version: set it to "${setupVersion(SETUP_TEXT)}" in environment-setup.sh`);
 });
 
 test("the environment's copy matches the hub's: no outdated notice", () => {

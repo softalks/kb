@@ -27,7 +27,7 @@ on. The structure, detection and synchronization rules are in
      switch that tells Claude this environment expects a hub (see below):
      `0`, or no variable, turns it off. It names no repository, so the same
      environment works with any hub.
-3. Optional: translate or adapt the texts (`*.md`), not the code; see
+3. Optional: translate or adapt the hub to your needs; see
    [Updates](#updates).
 
 The hub is synchronized like any other repository of a cloud session: the
@@ -112,7 +112,6 @@ project, use the template [softalks/project](https://github.com/softalks/project
 
 ## Updates
 
-The code in `.github/wiki-hub/` (everything except `*.md`) is maintained here
-and recorded in `upstream.json`. To update a hub created from this template,
-copy the code files and `upstream.json` together; `upstream.test.mjs` fails if
-the code of a hub differs from that record.
+A hub created from this template is its own repository: nothing compares it
+with the template. To take an improvement from here, copy the files you want
+into your hub.

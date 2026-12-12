@@ -2,8 +2,8 @@
 // Tests the team-wiki/ template: the pre-push hook (for real, with git push),
 // CI mode, .gitignore, .gitattributes, cloud.sh, the plugin's lint on a clean
 // clone and the workflow's annotation script. Assertions on the text templates
-// (README.md, CLAUDE.section.md) are language-neutral: hubs created from
-// softalks/kb may translate them.
+// (README.md, CLAUDE.section.md) are language-neutral: a hub may translate
+// them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

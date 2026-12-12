@@ -22,7 +22,6 @@ lost, and later sessions see only what has been merged into `main`.
   - `user-claude.md`: template of the rules written to `~/.claude/CLAUDE.md`.
   - `team-wiki/`: template for the team wiki of project repositories (see
     "Team wikis").
-  - `upstream.json` and `upstream.test.mjs`: see "Code and texts".
   - Tests: `node --test .github/wiki-hub/*.test.mjs`, without network and with
     a temporary HOME.
 - Validate with `llm-wiki lint <path>`, always with the path: without one,
@@ -39,28 +38,14 @@ lost, and later sessions see only what has been merged into `main`.
   when the wiki root contains `.git`): its ignore rules go in the project's
   `.gitignore` with the `.wiki/` prefix. `.wiki/README.md` is accepted.
 
-## Code and texts
+## Origin
 
-This hub derives from the template [softalks/kb](https://github.com/softalks/kb),
-which maintains the **code** in `.github/wiki-hub/` (everything except `*.md`).
-
-- The code is the same, byte for byte, in every hub created from the
-  template. Do not change it here: change it in softalks/kb, then copy the
-  code files and `upstream.json` together.
-- The **texts** (`*.md`: this file, the README, `user-claude.md` and the
-  team-wiki guides and templates) belong to each hub and may be translated or
-  adapted. Tests do not depend on their language.
-- `upstream.test.mjs` (no network) fails if a code file differs from the
-  SHA-256 recorded in `upstream.json`, or is not recorded there. It cannot see
-  newer versions in softalks/kb.
-- When comparing hashes of downloaded files, an empty file (SHA-256
-  `e3b0c442…b855`) is a failed download, not a difference. For private
-  repositories use `gh api repos/<owner>/<repo>/contents/<path>` with the
-  header `Accept: application/vnd.github.raw`: their raw URLs return an empty
-  file without an error.
-- In softalks/kb itself, after changing code, regenerate the record with
-  `UPDATE_UPSTREAM=1 node --test .github/wiki-hub/upstream.test.mjs`. It also
-  refreshes `setup_version` in `environment-setup.sh`.
+This hub was created from the template
+[softalks/kb](https://github.com/softalks/kb). From then on it is its own
+repository: its code and texts may be changed here, and nothing compares them
+with the template. To take an improvement from the template, copy the files you
+want. If `environment-setup.sh` changes, update its `setup_version` (the test
+that fails prints the new value) and the environments that use it.
 
 ## How the hub is found
 
