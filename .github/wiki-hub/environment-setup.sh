@@ -4,15 +4,12 @@
 # holds the checkouts, before Claude Code starts.
 # Configures the hub if a checkout is one; otherwise configures "no hub".
 # Never depends on nullglob and always exits 0: problems go to FAIL: lines.
-# setup_version: first 12 hex digits of the SHA-256 of this file with the
-# value left empty; wiki-config.mjs compares it with the hub's copy.
-setup_version="3179f0cdb128"
 
 if [ "$CLAUDE_CODE_REMOTE" = "true" ]; then
   t=""
   for f in */.github/wiki-hub/wiki-config.mjs; do [ -f "$f" ] && { t=$f; break; }; done
   if [ -n "$t" ]; then
-    LLM_WIKI_SETUP_VERSION=$setup_version node "$t" --setup "$PWD" ||
+    node "$t" --setup "$PWD" ||
       echo "FAIL: wiki-config.mjs --setup exited with an error"
   else
     c="$HOME/.config/llm-wiki/config.json"; mkdir -p "${c%/*}"

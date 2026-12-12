@@ -47,10 +47,6 @@ calls `wiki-config.mjs --setup` on the folder that holds the checkouts:
   without a hub. The template softalks/kb itself has the structure of a hub: a
   session with the template and your hub sees two hubs. To maintain the
   template, open a session without your hub.
-- With a hub, it compares the environment's `setup_version` with the hub's
-  `environment-setup.sh`; if they differ, the rules block in
-  `~/.claude/CLAUDE.md` gets an "Outdated environment setup script" notice:
-  tell the user at the start, once, and how to update it.
 
 `config.json` is never overwritten. Environments keep a copy of the setup
 script: see the README for how to update it.

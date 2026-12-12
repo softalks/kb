@@ -61,18 +61,9 @@ that uses it, either:
   file with `update_environment` (it can only edit the environment of its own
   session, and you approve the change).
 
-**Outdated copy.** The script carries a `setup_version` (the first 12 hex
-digits of its SHA-256 with that value left empty; a test keeps it in sync) and
-passes it to the hub step. When the hub is present, `wiki-config.mjs` compares
-it with the hub's own `environment-setup.sh` and, if they differ, adds a notice
-to `~/.claude/CLAUDE.md`: Claude tells you at the start that the environment's
-setup script is outdated and how to update it. Scripts older than this
-mechanism pass no version, so they get the notice too.
-
 **Reused containers.** A new session with exactly the same repositories as a
 recent one may reuse its container without running the setup script again:
-changes to the hub's rules and the outdated-script notice wait for the next
-fresh container. To force one, change the set of repositories, or the
+changes to the hub's rules wait for the next fresh container. To force one, change the set of repositories, or the
 environment's setup script or network settings. See
 [GETTING-STARTED.md](.github/GETTING-STARTED.md).
 
