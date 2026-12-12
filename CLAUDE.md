@@ -38,15 +38,6 @@ lost, and later sessions see only what has been merged into `main`.
   when the wiki root contains `.git`): its ignore rules go in the project's
   `.gitignore` with the `.wiki/` prefix. `.wiki/README.md` is accepted.
 
-## Origin
-
-This hub was created from the template
-[softalks/kb](https://github.com/softalks/kb). From then on it is its own
-repository: its code and texts may be changed here, and nothing compares them
-with the template. To take an improvement from the template, copy the files you
-want. If `environment-setup.sh` changes, update its `setup_version` (the test
-that fails prints the new value) and the environments that use it.
-
 ## How the hub is found
 
 The environment's setup script (`environment-setup.sh`) runs in every new
