@@ -4,9 +4,6 @@ This session has the llm-wiki hub at `{{HUB}}`, already configured in
 `~/.config/llm-wiki/config.json`. Before writing to the hub, read
 `{{HUB}}/CLAUDE.md`: it holds the structure and synchronization rules.
 
-- General, reusable knowledge goes to the hub, always with `--wiki <topic>`:
-  if the current directory has a `.wiki/` (a project's own wiki), the plugin
-  writes there by default.
 - When the target is a `.wiki/`, write nothing to the hub, not even to
   `HUB/log.md`, even if the command asks for it (`research` and `assess` do).
 - Never register a project's `.wiki/` in the hub's `wikis.json`.

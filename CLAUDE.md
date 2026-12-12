@@ -85,8 +85,6 @@ the repository selector, which keeps the hub.
 A project repository may have its own wiki in `.wiki/`. It belongs to that
 project, not to the hub:
 
-- If the current directory has a `.wiki/`, the plugin writes there. To write
-  to the hub, always use `--wiki <topic>`.
 - When the target is a `.wiki/`, write nothing to the hub, not even to
   `HUB/log.md`, even if the command's protocol asks for it (`research` and
   `assess` do).

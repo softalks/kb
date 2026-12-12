@@ -88,8 +88,6 @@ If you prefer to do it by hand, follow Part 1.
   selector. A plain click, Enter or Shift+click **replace** the hub, leaving
   only the project; if that happens, the session warns you at the start:
   open a new one and use "+".
-- General knowledge goes to your hub (`--wiki <topic>`). See your hub's
-  `CLAUDE.md`.
 
 ## Part 3: maintenance
 
