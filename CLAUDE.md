@@ -20,8 +20,6 @@ lost, and later sessions see only what has been merged into `main`.
   - `environment-setup.sh`: the whole setup script of the cloud environment
     (project `scripts/cloud.sh` step and hub step), to paste as is.
   - `user-claude.md`: template of the rules written to `~/.claude/CLAUDE.md`.
-  - `team-wiki/`: template for the team wiki of project repositories (see
-    "Team wikis").
   - Tests: `node --test .github/wiki-hub/*.test.mjs`, without network and with
     a temporary HOME.
 - Validate with `llm-wiki lint <path>`, always with the path: without one,
@@ -32,11 +30,8 @@ lost, and later sessions see only what has been merged into `main`.
   code, not the `Result:` line, which counts findings of every level.
 - Do not use `llm-wiki lint --fix` without reviewing the report first: it moves
   to `inbox/.unknown/` any root file it does not recognize.
-- Before adding a new file to the root of the hub or of a `.wiki/`, run the
-  lint on a copy, with the path and without `--fix`. In a nested `.wiki/`, the
-  lint does not accept `.gitignore` or other repository metadata (it does only
-  when the wiki root contains `.git`): its ignore rules go in the project's
-  `.gitignore` with the `.wiki/` prefix. `.wiki/README.md` is accepted.
+- Before adding a new file to the root of the hub, run the lint on a copy,
+  with the path and without `--fix`.
 
 ## How the hub is found
 
@@ -126,72 +121,15 @@ not a personal wiki:
 
 - It is committed with the project and read by everyone with access to the
   repository; if the repository is public, by everyone.
-- It deliberately departs from the plugin's design, which puts it in
-  `.gitignore`.
 - **It is never registered in `local_wikis`** of this hub, which is personal.
-- Its rules are in the template `.github/wiki-hub/team-wiki/`.
-
-For a new project, the template
-[softalks/project](https://github.com/softalks/project) already has all of
-this in place.
-
-**Creating the team wiki of an existing repository**, when the person asks:
-
-1. Run the `/wiki init <name> --local` protocol (`commands/wiki.md`) from the
-   repository root, **skipping** three steps:
-   - creating the hub;
-   - adding `.wiki/` to `.gitignore`;
-   - registering it in `local_wikis`.
-   The agent must write the master `_index.md`: `lint --fix` does not create
-   it. `raw/_index.md` and `wiki/_index.md` must link their subfolders
-   (`## Articles` / `See [articles/_index.md](articles/_index.md)`, and so on,
-   even when the subfolder is empty),
-   the format `llm-wiki lint --local --fix` writes; without those links lint
-   warns.
-2. In `.wiki/config.md`, set a clear `title` and `audience: team`, or
-   `public` if the repository is public. If you do not know the repository's
-   visibility, ask.
-3. Copy the template:
-
-   | Source (`team-wiki/`) | Target in the repository |
-   |---|---|
-   | `README.md` | `.wiki/README.md` |
-   | `sessions-config.json` | `.wiki/.sessions/config.json` |
-   | (empty file) | `.wiki/inbox/.gitkeep`: lint requires `inbox/` to exist, and its content is ignored |
-   | `gitignore.section` | appended to `.gitignore` |
-   | `gitattributes.section` | appended to `.gitattributes` |
-   | `CLAUDE.section.md` | appended to the repository's `CLAUDE.md` |
-   | `pre-push` | `.githooks/pre-push` (executable) |
-   | `cloud.sh` | `scripts/cloud.sh` (executable); if the repository already has one, add its hook step to it |
-   | `wiki-ci.yml` | `.github/workflows/wiki.yml` |
-   | `pull_request_template.md` | `.github/pull_request_template.md` (if one exists, append its section) |
-
-4. Assign a stable identity. First simulate it:
-   `llm-wiki identity assign --local --json` (without `--apply`) must report
-   `status: would-assign` with `slug` and `registry_id` set to `null`, because
-   a team wiki is not registered in the hub; then `--apply` does not touch the
-   hub's `wikis.json`. If they are not `null`, stop: the wiki is in
-   `local_wikis`. Then run `llm-wiki identity assign --local --apply`: it
-   writes `wiki_id` to `.wiki/config.md` and a line to `.wiki/log.md`, and
-   reports `status: partial` because the wiki is not registered, which is
-   expected.
-5. Validate: `llm-wiki lint --local --fail-on critical` (aim for 0 findings;
-   the verdict is the exit code, not the `Result:` line) and
-   `git check-ignore -v .wiki/config.md`, which must print nothing.
-6. Everything goes in a branch and a pull request of the project repository,
-   not in `main`.
-
-**Fixing a `.wiki/` created with the plain `init`:**
-
-1. Remove the `.wiki/` line from the project's `.gitignore`.
-2. Remove its entry from `local_wikis` in this hub's `wikis.json`, and commit
-   and push the hub.
-3. Follow steps 2 to 6 above.
+- Its rules, and what it needs to work, live in the project repository, not
+  here. The template [softalks/project](https://github.com/softalks/project)
+  has all of it in place.
 
 ## Sessions and feedback: disabled
 
 `.sessions/config.json` (committed, `enabled: false`) disables session and
-feedback capture in this hub. Every team wiki carries its own.
+feedback capture in this hub.
 
 - Do not run `/wiki:session enable` or `capture`, nor `/wiki:feedback capture`.
 - This plugin version ships no capture hooks and no `llm-wiki-session`

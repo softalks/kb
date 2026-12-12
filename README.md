@@ -105,10 +105,9 @@ llm-wiki lint                                          # validate the hub
 
 ## Team wikis
 
-The template for the team wiki (`.wiki/`) of project repositories is in
-[.github/wiki-hub/team-wiki/](.github/wiki-hub/team-wiki/), and the procedure
-to add one to an existing repository is in [CLAUDE.md](CLAUDE.md). For a new
-project, use the template [softalks/project](https://github.com/softalks/project).
+A project's team wiki (`.wiki/`) does not belong to the hub: the template
+[softalks/project](https://github.com/softalks/project) has everything it
+needs.
 
 ## Updates
 

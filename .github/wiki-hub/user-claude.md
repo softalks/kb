@@ -12,8 +12,7 @@ This session has the llm-wiki hub at `{{HUB}}`, already configured in
   there by default.
 - When the target is a `.wiki/`, write nothing to the hub, not even to
   `HUB/log.md`, even if the command asks for it (`research` and `assess` do).
-- Do not register team wikis in the hub's `local_wikis`, and do not create
-  them with the plain `init --local`: follow the procedure in `{{HUB}}/CLAUDE.md`.
+- Do not register team wikis in the hub's `local_wikis`.
 - Do not enable session or feedback capture.
 - **Sessions with several repositories:** the working directory is the folder
   that holds the checkouts (`/home/user`), which has no `.wiki/`. Before using

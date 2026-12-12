@@ -102,10 +102,9 @@ If you prefer to do it by hand, follow Part 1.
   [softalks/project](https://github.com/softalks/project), press **Use this
   template**, then follow its README: `llm-wiki identity assign --local --apply`,
   describe the wiki in `.wiki/config.md`, and protect `main`.
-- **(b) Existing repository:** in a session with your hub and the repository,
-  ask Claude to "create the team wiki for this repository following the hub's
-  procedure". It copies the hub's `team-wiki/` template and opens a pull
-  request.
+- **(b) Existing repository:** copy the team wiki pieces from
+  [softalks/project](https://github.com/softalks/project), following its
+  README.
 - **(c) No team wiki:** nothing to do; use only your hub.
 
 ## Part 4: maintenance
