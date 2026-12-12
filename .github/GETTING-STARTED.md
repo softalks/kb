@@ -1,12 +1,11 @@
 # Getting started with llm-wiki in Claude Code on the web
 
-A short, practical guide for the team. Three repositories are involved:
+A short, practical guide. Two repositories are involved:
 
 | Repository | What it is |
 |---|---|
 | [softalks/llm-wiki](https://github.com/softalks/llm-wiki) | The plugin (a marketplace with the `wiki` plugin) |
 | [softalks/kb](https://github.com/softalks/kb) | Template for your **personal hub** (not a marketplace) |
-| [softalks/project](https://github.com/softalks/project) | Template for a project with a **team wiki** |
 
 ## Recommended: let Claude in Chrome do Part 1
 
@@ -91,23 +90,10 @@ If you prefer to do it by hand, follow Part 1.
   selector. A plain click, Enter or Shift+click **replace** the hub, leaving
   only the project; if that happens, the session warns you at the start:
   open a new one and use "+".
-- With several repositories, the working directory is `/home/user`, not the
-  project: Claude changes into the project before writing to its team wiki.
-- General knowledge goes to your hub (`--wiki <topic>`); project knowledge,
-  to the project's team wiki (`.wiki/`). See your hub's `CLAUDE.md`.
+- General knowledge goes to your hub (`--wiki <topic>`). See your hub's
+  `CLAUDE.md`.
 
-## Part 3: per project (pick one)
-
-- **(a) New project with a team wiki:** on
-  [softalks/project](https://github.com/softalks/project), press **Use this
-  template**, then follow its README: `llm-wiki identity assign --local --apply`,
-  describe the wiki in `.wiki/config.md`, and protect `main`.
-- **(b) Existing repository:** copy the team wiki pieces from
-  [softalks/project](https://github.com/softalks/project), following its
-  README.
-- **(c) No team wiki:** nothing to do; use only your hub.
-
-## Part 4: maintenance
+## Part 3: maintenance
 
 Environments keep a **copy** of their setup script. When
 `.github/wiki-hub/environment-setup.sh` changes in your hub, update every

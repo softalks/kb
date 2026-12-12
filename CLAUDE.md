@@ -77,54 +77,22 @@ the repository selector, which keeps the hub.
 ## What goes to the hub and what does not
 
 - General knowledge, reusable across projects, goes to the hub, in
-  `topics/<topic>/`.
-- Project-specific knowledge goes to that project's team wiki (`.wiki/`).
-- With the plugin, the current directory decides the target: if it has
-  `.wiki/`, it writes there. To write to the hub from another repository,
-  always use `--wiki <topic>`.
-- When in doubt, ask.
-- Do not copy content between the hub and a project wiki (`.wiki/`), in
-  either direction; at most, link. Their audiences differ: the hub is
-  personal, and a `.wiki/` belongs to the repository's team (public if the
-  repository is).
-- Between topics of the same hub, link to or cite the other topic's article.
+  `topics/<topic>/`. When in doubt, ask.
+- Between topics, link to or cite the other topic's article.
   The same source may be ingested into two topics when both use it: the copies
   in `raw/` stay identical (an ingested source is never edited), and each
   topic compiles its own articles without copying the other's. To withdraw it,
   `retract --everywhere` covers every topic.
+
+A project repository may have its own wiki in `.wiki/`. It belongs to that
+project, not to the hub:
+
+- If the current directory has a `.wiki/`, the plugin writes there. To write
+  to the hub, always use `--wiki <topic>`.
 - When the target is a `.wiki/`, write nothing to the hub, not even to
   `HUB/log.md`, even if the command's protocol asks for it (`research` and
   `assess` do).
-
-## Sessions with several repositories
-
-With one repository, the working directory is that repository
-(`/home/user/<repo>`). With several, it is the folder that holds the checkouts
-(`/home/user`), which has no `.wiki/`: without further instructions the
-plugin would write to the hub.
-
-- Before using `--local` or writing to a team wiki, `cd /home/user/<repo>`,
-  the repository of that wiki. Right before the command, check with `pwd` and
-  `ls -a` that you are there and that `.git` (and `.wiki/`, once it exists) is
-  present.
-- Never use `--local` from `/home/user` or from outside a repository: it would
-  create a `.wiki/` that belongs to no repository and is lost with the
-  container.
-- To write to the hub, always use `--wiki <topic>`, from anywhere.
-- If `/home/user/.wiki/` exists, it is a mistake: tell the person and do not
-  write to it.
-
-## Team wikis (`.wiki/` of project repositories)
-
-The `.wiki/` of a project repository is the **team** wiki of that repository,
-not a personal wiki:
-
-- It is committed with the project and read by everyone with access to the
-  repository; if the repository is public, by everyone.
-- **It is never registered in `local_wikis`** of this hub, which is personal.
-- Its rules, and what it needs to work, live in the project repository, not
-  here. The template [softalks/project](https://github.com/softalks/project)
-  has all of it in place.
+- Never register a project's `.wiki/` in this hub's `wikis.json`.
 
 ## Sessions and feedback: disabled
 

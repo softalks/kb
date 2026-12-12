@@ -4,27 +4,14 @@ This session has the llm-wiki hub at `{{HUB}}`, already configured in
 `~/.config/llm-wiki/config.json`. Before writing to the hub, read
 `{{HUB}}/CLAUDE.md`: it holds the structure and synchronization rules.
 
-- A repository's `.wiki/` is the **team** wiki of that repository: everyone
-  with access to the repository reads it, and everyone if the repository is
-  public. Follow its `README.md` and put nothing personal there.
-- Personal and general, reusable knowledge goes to the hub, always with
-  `--wiki <topic>`: if the current directory has a `.wiki/`, the plugin writes
-  there by default.
+- General, reusable knowledge goes to the hub, always with `--wiki <topic>`:
+  if the current directory has a `.wiki/` (a project's own wiki), the plugin
+  writes there by default.
 - When the target is a `.wiki/`, write nothing to the hub, not even to
   `HUB/log.md`, even if the command asks for it (`research` and `assess` do).
-- Do not register team wikis in the hub's `local_wikis`.
+- Never register a project's `.wiki/` in the hub's `wikis.json`.
 - Do not enable session or feedback capture.
-- **Sessions with several repositories:** the working directory is the folder
-  that holds the checkouts (`/home/user`), which has no `.wiki/`. Before using
-  `--local` or writing to a team wiki, `cd /home/user/<repo>`, and right
-  before the command check with `pwd` and `ls -a` that you are there and that
-  `.git` is present. Never use `--local` from `/home/user` or from outside a
-  repository. If `/home/user/.wiki/` exists, it is a mistake: say so and do not
-  write to it.
-- If it is unclear whether something belongs to the project or is general, ask.
-- Do not copy content between the hub and a project's `.wiki/`; at most,
-  link. Between topics of the hub, a source may be ingested into both when both
-  use it (details in `{{HUB}}/CLAUDE.md`).
+- If it is unclear whether something belongs to a project or is general, ask.
 - The hub is its own git repository and follows the same flow as the others:
   whatever is written to it must end up committed and pushed to the session's
   `claude/*` branch of the hub (details in `{{HUB}}/CLAUDE.md`); otherwise it

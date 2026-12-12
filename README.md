@@ -11,7 +11,7 @@ on. The structure, detection and synchronization rules are in
 [CLAUDE.md](CLAUDE.md).
 
 > **New here?** Start with [GETTING-STARTED.md](.github/GETTING-STARTED.md):
-> plugin, hub, environment, daily use and per-project options, step by step.
+> plugin, hub, environment and daily use, step by step.
 
 ## Create your hub
 
@@ -53,8 +53,8 @@ variables do not exist while the setup script runs, but they do in the
 session: if the session defines `LLM_WIKI_HUB_EXPECTED` with a value other
 than `0`, Claude warns at the start that the hub is missing and asks you to
 reopen the session adding the project with "+". With `0` or without the
-variable (for example, in an environment for projects only, or while you work
-with team wikis alone), Claude says nothing. With several hubs, one
+variable (for example, in an environment for projects only), Claude says
+nothing. With several hubs, one
 environment serves them all: pick the hub in the repository selector when you
 start the session.
 
@@ -102,12 +102,6 @@ node .github/wiki-hub/wiki-config.mjs                  # configure "no hub"
 node --test .github/wiki-hub/*.test.mjs                # tests
 llm-wiki lint                                          # validate the hub
 ```
-
-## Team wikis
-
-A project's team wiki (`.wiki/`) does not belong to the hub: the template
-[softalks/project](https://github.com/softalks/project) has everything it
-needs.
 
 ## Updates
 
