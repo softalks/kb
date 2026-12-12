@@ -48,14 +48,6 @@ session.
 Only one hub per session: with two hubs (for example, your hub and a clone of
 this template), the setup script uses the last one in alphabetical order.
 
-## Reused containers
-
-A new session with exactly the same repositories as a recent one may reuse its
-container without running the setup script again: changes to the hub's rules
-wait for the next fresh container. To force one, change the set of
-repositories, or the environment's setup script or network settings. See
-[GETTING-STARTED.md](.github/GETTING-STARTED.md).
-
 ## Updates
 
 A hub created from this template is its own repository: nothing compares it

@@ -98,22 +98,12 @@ for d in */; do
   [ -f "$d/_index.md" ] && [ -f "$d/wikis.json" ] && hub="$PWD/${d%/}"
 done
 c=~/.config/llm-wiki/config.json
-mkdir -p "${c%/*}" ~/.claude
+mkdir -p "${c%/*}"
 [ -e "$c" ] || echo "{ \"hub_path\": \"$hub\" }" > "$c"
-r="$hub/.github/wiki-hub/user-claude.md"
-[ -f "$r" ] && sed "s|{{HUB}}|$hub|g" "$r" >> ~/.claude/CLAUDE.md
 exit 0
 ```
 
 ## Part 3: maintenance
-
-**Reused containers.** A new session with exactly the same repositories as a
-recent one may reuse its container: the repositories are updated, but the
-setup script does not run again, so `~/.claude/CLAUDE.md` and the llm-wiki
-configuration are the previous session's. Only changes to the hub's rules are
-delayed, until the next fresh container. To
-force one, change the set of repositories (add or remove one), or change the
-environment's setup script or network settings.
 
 To take an improvement from softalks/kb, copy the files you want into your
 hub (see the hub's README).

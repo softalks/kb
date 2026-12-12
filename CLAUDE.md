@@ -14,9 +14,6 @@ lost, and later sessions see only what has been merged into `main`.
 - Content lives in topic wikis inside `topics/<slug>/`. They are created with
   `/wiki init <topic>` and registered in `wikis.json` with relative paths
   (`topics/<slug>`), never absolute ones.
-- `.github/wiki-hub/user-claude.md` holds the rules that the setup script
-  copies to `~/.claude/CLAUDE.md`. It is in `.github/` because that is the only
-  metadata folder the plugin's lint leaves alone.
 - Validate with `llm-wiki lint <path>`, always with the path: without one,
   the CLI validates the hub configured in `~/.config/llm-wiki/config.json`,
   whatever the current folder (that is how a lint of this template once
@@ -35,18 +32,14 @@ runs in every new container, after cloning the repositories and before Claude
 Code starts. It looks among the checkouts for a hub:
 
 - If it finds one, it writes its absolute path to `hub_path` in
-  `~/.config/llm-wiki/config.json` and copies the rules of `user-claude.md` to
-  `~/.claude/CLAUDE.md`.
+  `~/.config/llm-wiki/config.json`.
 - If it finds none, it writes `hub_path: /dev/null/hub`, the "no hub"
   convention, so that commands do not stop to ask where to create one.
 - If it finds two or more, it uses the last one in alphabetical order. The
   template softalks/kb itself has the structure of a hub: to maintain the
   template, open a session without your hub.
 
-An existing `config.json` is not overwritten. A new session with the same
-repositories as a recent one may reuse its container without running the setup
-script: `~/.claude/CLAUDE.md` and the configuration are then the previous
-session's.
+An existing `config.json` is not overwritten.
 
 **Limitation:** the hub must be among the session's repositories from the
 start. A repository added mid-session is not detected, because the setup
