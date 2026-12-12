@@ -41,11 +41,9 @@ through a pull request. Later sessions see only what is in `main`.
 2. To work on a project, add the project's repository with the **"+"** button
    of the repository selector: that **adds** it next to the hub. A plain
    click, Enter or Shift+click **replaces** the hub, leaving only the project.
-3. The setup script runs after the repositories are cloned: it runs every
-   checkout's `scripts/cloud.sh` (for example, the one in
-   [softalks/project](https://github.com/softalks/project), which enables the
-   team wiki hook) and configures the hub. The hub must be in the session from
-   the start: a repository added mid-session is not detected.
+3. The setup script runs after the repositories are cloned and configures the
+   hub. The hub must be in the session from the start: a repository added
+   mid-session is not detected.
 
 **Forgotten hub.** If the session has no hub, the setup script configures
 llm-wiki without one and adds a notice to `~/.claude/CLAUDE.md`. Environment
@@ -68,8 +66,7 @@ Environments keep a **copy** of their setup script: changes to
 that uses it, either:
 
 - paste the whole file into the environment's settings (Setup script),
-  replacing the previous script; it already includes the generic
-  `scripts/cloud.sh` step, so do not keep an older copy of it; or
+  replacing the previous script; or
 - from a session that runs **in that environment**, ask Claude to apply the
   file with `update_environment` (it can only edit the environment of its own
   session, and you approve the change).

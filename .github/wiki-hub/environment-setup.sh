@@ -2,29 +2,14 @@
 # llm-wiki hub template (softalks/kb): the whole setup script of a cloud
 # environment, pasted as is (see the README). Runs as root in every new
 # container, in the folder that holds the checkouts, before Claude Code starts.
-#  1. Runs every checkout's scripts/cloud.sh in its own subshell (contract:
-#     touches only its repository, is idempotent, exits 0).
-#  2. Configures the hub if a checkout is one; otherwise "no hub" plus a
-#     missing-hub notice in ~/.claude/CLAUDE.md, shown only if the session's
-#     LLM_WIKI_HUB_EXPECTED is set and not 0 (a plain switch).
+# Configures the hub if a checkout is one; otherwise "no hub" plus a
+# missing-hub notice in ~/.claude/CLAUDE.md, shown only if the session's
+# LLM_WIKI_HUB_EXPECTED is set and not 0 (a plain switch).
 # Never depends on nullglob and always exits 0: problems go to FAIL: lines.
 # setup_version: first 12 hex digits of the SHA-256 of this file with the
 # value left empty; wiki-config.mjs compares it with the hub's copy.
-setup_version="fde2586bf99b"
+setup_version="e11615f52682"
 
-# 1. Project preparation
-n=0
-for s in */scripts/cloud.sh; do
-  [ -f "$s" ] || continue
-  n=$((n + 1))
-  echo "Preparing the container with $s"
-  ( bash "$s" )
-  status=$?
-  [ "$status" -eq 0 ] || echo "FAIL: $s exited with $status; its repository starts without its preparation."
-done
-[ "$n" -gt 0 ] || echo "No checkout with scripts/cloud.sh in $PWD: nothing to prepare."
-
-# 2. llm-wiki hub
 if [ "$CLAUDE_CODE_REMOTE" = "true" ]; then
   t=""; why="no repository of this session is an llm-wiki hub"
   for f in */.github/wiki-hub/wiki-config.mjs; do [ -f "$f" ] && { t=$f; break; }; done

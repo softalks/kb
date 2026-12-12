@@ -1,6 +1,6 @@
 // node --test .github/wiki-hub/*.test.mjs  (no network; temporary checkouts folder and HOME)
-// Tests the whole setup script (environment-setup.sh): scripts/cloud.sh of
-// every checkout, the hub step, the missing-hub notice in ~/.claude/CLAUDE.md,
+// Tests the whole setup script (environment-setup.sh): the hub step, the
+// missing-hub notice in ~/.claude/CLAUDE.md,
 // exit 0 always, independence from nullglob, the setup_version check against
 // the hub's copy, and the limits of the setup script field (pasted as is, or
 // sent with update_environment).
@@ -49,11 +49,10 @@ function makeHub(dir, { setupText = SETUP_TEXT } = {}) {
   return dir;
 }
 
-// A project checkout whose scripts/cloud.sh runs `body`.
-function makeProject(sb, name, body = "echo OK: prepared") {
+// A project checkout: a folder that is not a hub.
+function makeProject(sb, name) {
   const dir = path.join(sb.checkouts, name);
-  fs.mkdirSync(path.join(dir, "scripts"), { recursive: true });
-  fs.writeFileSync(path.join(dir, "scripts/cloud.sh"), body + "\n");
+  fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
 
@@ -71,49 +70,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "");
 const count = (text, s) => text.split(s).length - 1;
 
-// --- 1. Project preparation ---
-
-for (const nullglob of [false, true]) {
-  const label = nullglob ? "with nullglob" : "without nullglob";
-
-  test(`${label}: no scripts/cloud.sh: nothing to prepare`, () => {
-    const sb = sandbox();
-    fs.mkdirSync(path.join(sb.checkouts, "plain"));
-    const r = runSetup(sb, { nullglob });
-    assert.equal(r.status, 0, r.out);
-    assert.match(r.out, /No checkout with scripts\/cloud\.sh/);
-    assert.doesNotMatch(r.out, /FAIL/);
-  });
-
-  test(`${label}: runs every scripts/cloud.sh, reports each one and exits 0`, () => {
-    const sb = sandbox();
-    const a = makeProject(sb, "a", 'cd "$(dirname "$0")/.." && touch ran-a && cd / && echo OK: a');
-    const b = makeProject(sb, "b", "touch \"$(dirname \"$0\")/../ran-b\"; exit 3");
-    const c = makeProject(sb, "c", "set -e; touch \"$(dirname \"$0\")/../ran-c\"; echo OK: c");
-    const r = runSetup(sb, { nullglob });
-    assert.equal(r.status, 0, r.out);
-    for (const [name, dir] of [["a", a], ["b", b], ["c", c]]) {
-      assert.match(r.out, new RegExp(`Preparing the container with ${name}/scripts/cloud\\.sh`));
-      assert.ok(fs.existsSync(path.join(dir, `ran-${name}`)), `${name} must run`);
-    }
-    assert.match(r.out, /^FAIL: b\/scripts\/cloud\.sh exited with 3/m);
-    assert.equal(count(r.out, "FAIL:"), 1, r.out);
-    // A cloud.sh that changes directory or fails does not affect the hub step.
-    assert.match(r.out, /configured without a hub/);
-  });
-}
-
-test("each scripts/cloud.sh runs in its own subshell", () => {
-  const sb = sandbox();
-  makeProject(sb, "a", "export LEAK=1; n=99; exit 0");
-  makeProject(sb, "b", '[ -z "${LEAK:-}" ] && echo "OK: clean b" || { echo leaked; exit 1; }');
-  const r = runSetup(sb);
-  assert.equal(r.status, 0, r.out);
-  assert.match(r.out, /OK: clean b/);
-  assert.doesNotMatch(r.out, /FAIL|leaked/);
-});
-
-// --- 2. Hub and missing-hub notice ---
+// --- Hub and missing-hub notice ---
 
 for (const nullglob of [false, true]) {
   const label = nullglob ? "with nullglob" : "without nullglob";
@@ -228,16 +185,14 @@ test("if wiki-config.mjs fails, FAIL and the notice, still exit 0", () => {
   assert.equal(count(read(sb.claudeMd), NOTICE), 1);
 });
 
-test("outside the cloud: runs scripts/cloud.sh but does not touch the hub", () => {
+test("outside the cloud: does not touch the hub", () => {
   const sb = sandbox();
   makeHub(path.join(sb.checkouts, "wiki"));
-  const p = makeProject(sb, "project", 'touch "$(dirname "$0")/../ran"');
   for (const remote of [null, "false"]) {
     const r = runSetup(sb, { remote });
     assert.equal(r.status, 0, r.out);
     assert.match(r.out, /the hub is not touched/);
   }
-  assert.ok(fs.existsSync(path.join(p, "ran")));
   assert.deepEqual(fs.readdirSync(sb.home), []);
 });
 

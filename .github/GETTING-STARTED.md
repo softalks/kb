@@ -80,8 +80,6 @@ If you prefer to do it by hand, follow Part 1.
    - **Setup script:** open
      <https://raw.githubusercontent.com/softalks/kb/main/.github/wiki-hub/environment-setup.sh>,
      copy **all** of it and paste it.
-4. Optional: paste the same setup script into your **Default** environment
-   (without the variable), so that projects' `scripts/cloud.sh` also run there.
 
 ## Part 2: every day
 

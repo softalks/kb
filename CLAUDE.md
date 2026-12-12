@@ -17,8 +17,8 @@ lost, and later sessions see only what has been merged into `main`.
 - The hub's tools are in `.github/wiki-hub/`, because `.github/` is the only
   metadata folder the plugin's lint leaves alone:
   - `wiki-config.mjs`: detects the hub and writes `~/.config/llm-wiki/config.json`.
-  - `environment-setup.sh`: the whole setup script of the cloud environment
-    (project `scripts/cloud.sh` step and hub step), to paste as is.
+  - `environment-setup.sh`: the whole setup script of the cloud environment,
+    to paste as is.
   - `user-claude.md`: template of the rules written to `~/.claude/CLAUDE.md`.
   - Tests: `node --test .github/wiki-hub/*.test.mjs`, without network and with
     a temporary HOME.
@@ -36,10 +36,8 @@ lost, and later sessions see only what has been merged into `main`.
 ## How the hub is found
 
 The environment's setup script (`environment-setup.sh`) runs in every new
-container, after cloning the repositories and before Claude Code starts. First
-it runs every checkout's `scripts/cloud.sh`, each in its own subshell (contract:
-it touches only its own repository, is idempotent and exits 0). Then it calls
-`wiki-config.mjs --setup` on the folder that holds the checkouts:
+container, after cloning the repositories and before Claude Code starts. It
+calls `wiki-config.mjs --setup` on the folder that holds the checkouts:
 
 - If it finds a hub, it writes its absolute path to `hub_path` and rewrites
   the rules in `~/.claude/CLAUDE.md`.
