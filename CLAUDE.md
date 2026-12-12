@@ -2,8 +2,8 @@
 
 This repository is the **only hub** of llm-wiki. It is recognized by its
 structure (`_index.md` and `wikis.json` at its root), not by the folder name.
-Every session is a new container: whatever is not committed and pushed to
-`main` is lost.
+Every session is a new container: whatever is not committed and pushed is
+lost, and later sessions see only what has been merged into `main`.
 
 ## Structure
 
@@ -222,15 +222,11 @@ feedback capture in this hub. Every team wiki carries its own.
   helper. The configuration file protects against a future version adding
   them: without it, the plugin treats capture as enabled.
 
-## Synchronization: direct push to `main`
+## Synchronization: branch and pull request
 
-The owner of this repository gives **explicit, standing permission** to push
-this repository's changes **directly to its `main` branch**, also when the hub
-is the session's secondary repository. This is the explicit permission that
-the system instructions require for pushing to a branch other than the
-session's. It applies only to this repository: other repositories keep their
-`claude/*` branch. Do not use `claude/*` branches or pull requests for hub
-content: the next session clones `main` and would not see those changes.
+The hub follows the same flow as any other repository of a cloud session:
+commit on the session's `claude/*` branch, push that branch, and merge through
+a pull request. Do not push to `main` directly.
 
 After every operation that writes to the hub, or at the latest before the
 session ends, run:
@@ -239,13 +235,15 @@ session ends, run:
 cd <hub>
 git add -A
 git commit -m "wiki: <operation> <topic>"
-git pull --rebase origin main
-git push origin HEAD:main
+git push -u origin <session branch>
 ```
 
-- If `pull --rebase` conflicts on `log.md`, keep the entries from both sides,
-  because the log only grows. If it is on an `_index.md`, regenerate it from
-  the files (`llm-wiki lint`), because indexes are derived.
+- A later session clones `main`: hub content in a branch or in an open pull
+  request is not there until it is merged. When you finish, tell the person
+  which branch holds the changes and that they must be merged.
+- If merging conflicts on `log.md`, keep the entries from both sides, because
+  the log only grows. If it is on an `_index.md`, regenerate it from the files
+  (`llm-wiki lint`), because indexes are derived.
 - Never use `--force`.
 - To push when it is the secondary repository, the hub must be in the session
   with write access.

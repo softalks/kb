@@ -30,9 +30,9 @@ on. The structure, detection and synchronization rules are in
 3. Optional: translate or adapt the texts (`*.md`), not the code; see
    [Updates](#updates).
 
-[CLAUDE.md](CLAUDE.md) gives the agent explicit, standing permission to push
-the hub directly to `main`, so that knowledge is not lost when the container
-goes away. Remove that section if you do not want it.
+The hub is synchronized like any other repository of a cloud session: the
+agent pushes its changes to the session's `claude/*` branch and you merge them
+through a pull request. Later sessions see only what is in `main`.
 
 ## How to work
 
