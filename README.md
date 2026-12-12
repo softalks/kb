@@ -1,8 +1,13 @@
 # llm-wiki in Claude Code's cloud containers
 
 A way to use [nvk/llm-wiki](https://github.com/nvk/llm-wiki) in the ephemeral
-containers of Claude Code on the web, together with the plugin
-[softalks/llm-wiki](https://github.com/softalks/llm-wiki), a fork of it.
+containers of Claude Code on the web. It has two parts:
+
+- **This repository**: a template for your hub, and the only documentation.
+- **[softalks/llm-wiki](https://github.com/softalks/llm-wiki)**: a fork of
+  nvk/llm-wiki with the changes that Claude Code on the web needs to run it
+  (see [The plugin fork](#the-plugin-fork)). It stops being needed when
+  nvk/llm-wiki works there by itself.
 
 ## The problem
 
@@ -82,3 +87,18 @@ exit 0
 - Claude pushes the hub's changes to the session's `claude/*` branch and you
   merge them through a pull request. Later sessions see only what is in
   `main`.
+
+## The plugin fork
+
+[softalks/llm-wiki](https://github.com/softalks/llm-wiki) is nvk/llm-wiki with
+one functional change, needed because claude.ai rejects plugins that ship
+files under `bin/`:
+
+- The bundled `llm-wiki` command moves from `claude-plugin/bin/` to
+  `claude-plugin/scripts/`.
+- A SessionStart hook (`claude-plugin/hooks/hooks.json`) adds that folder to
+  `PATH`, so `llm-wiki` still runs by name.
+- The commands that call it (`adapter`, `research`, `specialist`), the adapter
+  reference, the sync scripts and one test point to the new location.
+
+Everything else in the plugin behaves as in nvk/llm-wiki.
