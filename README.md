@@ -1,30 +1,43 @@
-# kb: llm-wiki hub template
+# llm-wiki in Claude Code's cloud containers
 
-Template for a personal hub of [llm-wiki](https://github.com/softalks/llm-wiki)
-(fork of [nvk/llm-wiki](https://github.com/nvk/llm-wiki), the original): general,
-reusable knowledge, organized in topic wikis inside `topics/`, kept in a git
-repository so that it survives Claude Code's ephemeral cloud containers.
+A way to use [nvk/llm-wiki](https://github.com/nvk/llm-wiki) in the ephemeral
+containers of Claude Code on the web, together with the plugin
+[softalks/llm-wiki](https://github.com/softalks/llm-wiki), a fork of it.
 
-Two repositories are involved:
+## The problem
 
-| Repository | What it is |
-|---|---|
-| [softalks/llm-wiki](https://github.com/softalks/llm-wiki) | The plugin (a marketplace with the `wiki` plugin) |
-| [softalks/kb](https://github.com/softalks/kb) | This template for your **personal hub** (not a marketplace) |
+llm-wiki keeps your knowledge in a **hub**: a folder with topic wikis inside
+`topics/`. It finds that folder through a path stored in
+`~/.config/llm-wiki/config.json`.
+
+On your own computer both stay where they are. In Claude Code on the web every
+session starts in a new container: the hub folder and the configuration file
+are gone when the session ends.
+
+## The solution
+
+- **The hub is a git repository.** It is cloned into every session that
+  includes it, and what you add to it goes back through a branch and a pull
+  request, like any other repository.
+- **A setup script tells the plugin where the hub is.** It runs when the
+  container starts, finds the hub among the session's repositories and writes
+  its path to the configuration file.
+
+This repository is a template for that hub: an empty one (`wikis.json`,
+`_index.md`, `log.md`, `topics/`) plus this README.
 
 ## Set up, once per person
 
 1. **Install the plugin.** In claude.ai, open **Plugins**, add the marketplace
    `https://github.com/softalks/llm-wiki`, open the plugin **wiki** and press
    **Add**.
-   - Not `softalks/kb`: it is a hub template, not a marketplace.
    - Adding the marketplace does not install the plugin: you must also add
      the `wiki` plugin.
+   - This repository is not a marketplace: do not add it there.
    - It only takes effect in **new** sessions.
-2. **Create your hub.** On [softalks/kb](https://github.com/softalks/kb), press
-   **Use this template**, make the new repository **private** (the hub is
-   personal), and install the [Claude GitHub App](https://github.com/apps/claude)
-   on it.
+2. **Create your hub.** On this repository's page, press **Use this
+   template**, make the new repository **private** (the hub is personal), and
+   install the [Claude GitHub App](https://github.com/apps/claude) on it.
 3. **Create your environment** in Claude Code on the web, for example
    **LLM wiki** (any name works):
    - **Repository:** your hub, as the environment's predefined repository.
@@ -66,6 +79,6 @@ exit 0
   selector: that **adds** it next to the hub. A plain click, Enter or
   Shift+click **replace** the hub, leaving only the project; if that happens,
   open a new session and use "+".
-- The hub is synchronized like any other repository of a cloud session: Claude
-  pushes its changes to the session's `claude/*` branch and you merge them
-  through a pull request. Later sessions see only what is in `main`.
+- Claude pushes the hub's changes to the session's `claude/*` branch and you
+  merge them through a pull request. Later sessions see only what is in
+  `main`.
