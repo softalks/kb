@@ -50,24 +50,6 @@ This repository is a template for that hub: an empty one (`wikis.json`,
      none).
    - **Setup script:** the block under [Setup script](#setup-script).
 
-> [!TIP]
-> **Optional: let Claude do it.** With the
-> [Claude in Chrome](https://claude.com/chrome) extension open on this page,
-> a prompt like this one follows all the steps above for you. Replace
-> `<owner>/<hub>` and `<owner>/<project>` with the names you want:
->
-> ```text
-> Following the instructions on this page, create a Claude Code cloud session
-> with nvk/llm-wiki support, using as hub a new repository in my GitHub
-> account, <owner>/<hub>, to work with another repository, also new, called
-> <owner>/<project>. Ask me to step in whenever you cannot go on because of
-> access problems with the pages you need for your task.
-> ```
->
-> It also works as a test of this page: on 2026-12-12 this prompt, written in
-> Spanish and with real repository names, was run from scratch with
-> Fable 5.2 Medium and completed the set-up.
-
 ## Setup script
 
 Paste this into the environment's settings (Setup script). It runs in every
@@ -105,6 +87,23 @@ exit 0
 - Claude pushes the hub's changes to the session's `claude/*` branch and you
   merge them through a pull request. Later sessions see only what is in
   `main`.
+
+## Example: set up with Claude in Chrome
+
+> [!TIP]
+> The steps above can also be followed by Claude. This is an example, tested
+> with Fable 5.2 Medium: with the
+> [Claude in Chrome](https://claude.com/chrome) extension open on this page,
+> the prompt below completed the whole set-up from scratch. Replace
+> `<owner>/<hub>` and `<owner>/<project>` with the names you want.
+>
+> ```text
+> Following the instructions on this page, create a Claude Code cloud session
+> with nvk/llm-wiki support, using as hub a new repository in my GitHub
+> account, <owner>/<hub>, to work with another repository, also new, called
+> <owner>/<project>. Ask me to step in whenever you cannot go on because of
+> access problems with the pages you need for your task.
+> ```
 
 ## The plugin fork
 
