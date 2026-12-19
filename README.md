@@ -84,6 +84,12 @@ exit 0
   selector: that **adds** it next to the hub. A plain click, Enter or
   Shift+click **replace** the hub, leaving only the project; if that happens,
   open a new session and use "+".
+- In the mobile app a session can only start with one repository. Start it
+  with the hub, and once it is running ask Claude to add the project by its
+  `owner/repo` name, saying whether it needs write access (for example,
+  "add `<owner>/<project>` with write access"). Without that, a public
+  repository may be cloned read-only. Only the hub has to be there from the
+  start: the setup script never looks for the project.
 - Claude pushes the hub's changes to the session's `claude/*` branch and you
   merge them through a pull request. Later sessions see only what is in
   `main`.
